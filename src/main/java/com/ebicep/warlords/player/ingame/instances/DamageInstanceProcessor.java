@@ -250,7 +250,11 @@ public class DamageInstanceProcessor {
         isCrit = calculatedCritChance > 0 && crit <= calculatedCritChance && source.isCanCrit();
 
         if (isCrit) {
-            damageValue.addModifier(75, MultiFloatModifiable.ApplyFloatModifiableType.MULTIPLICATIVE, FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Crit Multiplier", calculatedCritMultiplier / 100f);
+            if (event.getSource().isInPve()) {
+                damageValue.addModifier(75, MultiFloatModifiable.ApplyFloatModifiableType.MULTIPLICATIVE, FloatModifiable.ModifierType.MULTIPLICATIVE_MULTIPLIER, "Crit Multiplier", calculatedCritMultiplier / 100f);
+            } else {
+                damageValue.addModifier(FloatModifiable.ModifierType.ADDITIVE_MULTIPLIER, "Crit Multiplier", calculatedCritMultiplier / 100f - 1);
+            }
         }
 
         damageHealValueBeforeAllReduction = damageValue.getCalculatedValue();
