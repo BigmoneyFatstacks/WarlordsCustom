@@ -10,6 +10,7 @@ import com.ebicep.warlords.database.repositories.player.pojos.pve.events.modes.m
 import com.ebicep.warlords.game.GameMode;
 import com.ebicep.warlords.player.general.Classes;
 
+// This class had to be modified in order to add a new class/spec.
 public class DatabasePlayerPvEEventMithraSpidersDwellingPlayerCountStats implements PvEEventMithraSpidersDwellingStatsWarlordsClasses {
 
     private DatabaseMagePvEEventMithraSpidersDwelling mage = new DatabaseMagePvEEventMithraSpidersDwelling();
@@ -18,7 +19,7 @@ public class DatabasePlayerPvEEventMithraSpidersDwellingPlayerCountStats impleme
     private DatabaseShamanPvEEventMithraSpidersDwelling shaman = new DatabaseShamanPvEEventMithraSpidersDwelling();
     private DatabaseRoguePvEEventMithraSpidersDwelling rogue = new DatabaseRoguePvEEventMithraSpidersDwelling();
     private DatabaseArcanistPvEEventMithraSpidersDwelling arcanist = new DatabaseArcanistPvEEventMithraSpidersDwelling();
-
+    private DatabaseEvokerPvEEventMithraSpidersDwelling evoker = new DatabaseEvokerPvEEventMithraSpidersDwelling();
     @Override
     public PvEEventMithraSpidersDwellingStatsWarlordsSpecs getClass(Classes classes) {
         return switch (classes) {
@@ -28,6 +29,7 @@ public class DatabasePlayerPvEEventMithraSpidersDwellingPlayerCountStats impleme
             case SHAMAN -> shaman;
             case ROGUE -> rogue;
             case ARCANIST -> arcanist;
+            case EVOKER -> evoker;
         };
     }
 

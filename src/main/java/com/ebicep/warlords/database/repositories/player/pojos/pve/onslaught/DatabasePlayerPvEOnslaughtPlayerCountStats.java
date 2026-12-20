@@ -9,6 +9,7 @@ import com.ebicep.warlords.database.repositories.player.pojos.pve.onslaught.clas
 import com.ebicep.warlords.game.GameMode;
 import com.ebicep.warlords.player.general.Classes;
 
+// This class had to be modified in order to add a new class/spec.
 public class DatabasePlayerPvEOnslaughtPlayerCountStats implements OnslaughtStatsWarlordsClasses {
 
     private DatabaseMagePvEOnslaught mage = new DatabaseMagePvEOnslaught();
@@ -17,6 +18,7 @@ public class DatabasePlayerPvEOnslaughtPlayerCountStats implements OnslaughtStat
     private DatabaseShamanPvEOnslaught shaman = new DatabaseShamanPvEOnslaught();
     private DatabaseRoguePvEOnslaught rogue = new DatabaseRoguePvEOnslaught();
     private DatabaseArcanistPvEOnslaught arcanist = new DatabaseArcanistPvEOnslaught();
+    private DatabaseEvokerPvEOnslaught evoker = new DatabaseEvokerPvEOnslaught();
 
     @Override
     public OnslaughtStatsWarlordsSpecs getClass(Classes classes) {
@@ -27,6 +29,7 @@ public class DatabasePlayerPvEOnslaughtPlayerCountStats implements OnslaughtStat
             case SHAMAN -> shaman;
             case ROGUE -> rogue;
             case ARCANIST -> arcanist;
+            case EVOKER -> evoker;
         };
     }
 

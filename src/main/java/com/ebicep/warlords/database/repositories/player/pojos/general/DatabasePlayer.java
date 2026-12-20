@@ -38,6 +38,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+// This class had to be modified in order to add a new class/spec.
 @Document(collection = "Players_Information")
 public class DatabasePlayer implements CachedMultiStatsGeneral, TracksMultiAbilityStats {
 
@@ -64,6 +65,7 @@ public class DatabasePlayer implements CachedMultiStatsGeneral, TracksMultiAbili
     private DatabaseShaman shaman = new DatabaseShaman();
     private DatabaseRogue rogue = new DatabaseRogue();
     private DatabaseArcanist arcanist = new DatabaseArcanist();
+    private DatabaseEvoker evoker = new DatabaseEvoker();
     private long experience;
 
     @Field("comp_stats")
@@ -221,6 +223,9 @@ public class DatabasePlayer implements CachedMultiStatsGeneral, TracksMultiAbili
             case CONJURER -> arcanist.getConjurer();
             case SENTINEL -> arcanist.getSentinel();
             case LUMINARY -> arcanist.getLuminary();
+            case SUMMONER -> evoker.getSummoner();
+            case ILLUSIONER -> evoker.getIllusioner();
+            case DIVINER -> evoker.getDiviner();
         };
     }
 
@@ -394,6 +399,7 @@ public class DatabasePlayer implements CachedMultiStatsGeneral, TracksMultiAbili
             case SHAMAN -> shaman;
             case ROGUE -> rogue;
             case ARCANIST -> arcanist;
+            case EVOKER -> evoker;
         };
     }
 

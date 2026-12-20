@@ -38,6 +38,8 @@ import java.util.function.Function;
 import java.util.stream.Collector;
 import java.util.stream.Stream;
 
+// This class had to be modified in order to add a new class/spec.
+// This will have to be modified to add a new ability.
 public class Utils {
 
     public static final double SOUND_RANGE = 50.0;
@@ -60,7 +62,10 @@ public class Utils {
             "Apothecary",
             "Conjurer",
             "Sentinel",
-            "Luminary"
+            "Luminary",
+            "Summoner",
+            "Illusioner",
+            "Diviner"
     };
     // Sorted wool id color
     // https://prnt.sc/UN80GeSpeyly

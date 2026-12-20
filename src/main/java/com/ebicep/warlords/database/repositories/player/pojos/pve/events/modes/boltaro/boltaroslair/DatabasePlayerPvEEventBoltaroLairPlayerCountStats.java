@@ -9,6 +9,7 @@ import com.ebicep.warlords.database.repositories.player.pojos.pve.events.modes.b
 import com.ebicep.warlords.game.GameMode;
 import com.ebicep.warlords.player.general.Classes;
 
+// This class had to be tweaked in order to add a new class/spec.
 public class DatabasePlayerPvEEventBoltaroLairPlayerCountStats implements PvEEventBoltaroLairStatsWarlordsClasses {
 
     private DatabaseMagePvEEventBoltaroLair mage = new DatabaseMagePvEEventBoltaroLair();
@@ -17,6 +18,7 @@ public class DatabasePlayerPvEEventBoltaroLairPlayerCountStats implements PvEEve
     private DatabaseShamanPvEEventBoltaroLair shaman = new DatabaseShamanPvEEventBoltaroLair();
     private DatabaseRoguePvEEventBoltaroLair rogue = new DatabaseRoguePvEEventBoltaroLair();
     private DatabaseArcanistPvEEventBoltaroLair arcanist = new DatabaseArcanistPvEEventBoltaroLair();
+    private DatabaseEvokerPvEEventBoltaroLair evoker = new DatabaseEvokerPvEEventBoltaroLair();
 
     @Override
     public PvEEventBoltaroLairStatsWarlordsSpecs getClass(Classes classes) {
@@ -27,6 +29,7 @@ public class DatabasePlayerPvEEventBoltaroLairPlayerCountStats implements PvEEve
             case SHAMAN -> shaman;
             case ROGUE -> rogue;
             case ARCANIST -> arcanist;
+            case EVOKER -> evoker;
         };
     }
 

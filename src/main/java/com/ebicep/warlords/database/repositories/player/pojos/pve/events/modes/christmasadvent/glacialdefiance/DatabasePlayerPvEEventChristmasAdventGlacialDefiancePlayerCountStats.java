@@ -10,6 +10,7 @@ import com.ebicep.warlords.database.repositories.player.pojos.pve.events.modes.c
 import com.ebicep.warlords.game.GameMode;
 import com.ebicep.warlords.player.general.Classes;
 
+// This class had to be tweaked in order to add a new class/spec.
 public class DatabasePlayerPvEEventChristmasAdventGlacialDefiancePlayerCountStats implements PvEEventChristmasAdventGlacialDefianceStatsWarlordsClasses {
 
     private DatabaseMagePvEEventChristmasAdventGlacialDefiance mage = new DatabaseMagePvEEventChristmasAdventGlacialDefiance();
@@ -18,6 +19,7 @@ public class DatabasePlayerPvEEventChristmasAdventGlacialDefiancePlayerCountStat
     private DatabaseShamanPvEEventChristmasAdventGlacialDefiance shaman = new DatabaseShamanPvEEventChristmasAdventGlacialDefiance();
     private DatabaseRoguePvEEventChristmasAdventGlacialDefiance rogue = new DatabaseRoguePvEEventChristmasAdventGlacialDefiance();
     private DatabaseArcanistPvEEventChristmasAdventGlacialDefiance arcanist = new DatabaseArcanistPvEEventChristmasAdventGlacialDefiance();
+    private DatabaseEvokerPvEEventChristmasAdventGlacialDefiance evoker = new DatabaseEvokerPvEEventChristmasAdventGlacialDefiance();
 
     @Override
     public PvEEventChristmasAdventGlacialDefianceStatsWarlordsSpecs getClass(Classes classes) {
@@ -28,6 +30,7 @@ public class DatabasePlayerPvEEventChristmasAdventGlacialDefiancePlayerCountStat
             case SHAMAN -> shaman;
             case ROGUE -> rogue;
             case ARCANIST -> arcanist;
+            case EVOKER -> evoker;
         };
     }
 

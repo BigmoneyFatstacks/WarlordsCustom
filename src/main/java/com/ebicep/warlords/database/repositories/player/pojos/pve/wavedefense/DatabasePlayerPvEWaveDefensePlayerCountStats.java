@@ -9,6 +9,7 @@ import com.ebicep.warlords.database.repositories.player.pojos.pve.wavedefense.cl
 import com.ebicep.warlords.game.GameMode;
 import com.ebicep.warlords.player.general.Classes;
 
+// This class had to be modified in order to add a new class/spec.
 public class DatabasePlayerPvEWaveDefensePlayerCountStats implements WaveDefenseStatsWarlordsClasses {
 
     private DatabaseMagePvEWaveDefense mage = new DatabaseMagePvEWaveDefense();
@@ -17,7 +18,7 @@ public class DatabasePlayerPvEWaveDefensePlayerCountStats implements WaveDefense
     private DatabaseShamanPvEWaveDefense shaman = new DatabaseShamanPvEWaveDefense();
     private DatabaseRoguePvEWaveDefense rogue = new DatabaseRoguePvEWaveDefense();
     private DatabaseArcanistPvEWaveDefense arcanist = new DatabaseArcanistPvEWaveDefense();
-
+    private DatabaseEvokerPvEWaveDefense evoker = new DatabaseEvokerPvEWaveDefense();
     @Override
     public WaveDefenseStatsWarlordsSpecs getClass(Classes classes) {
         return switch (classes) {
@@ -27,6 +28,7 @@ public class DatabasePlayerPvEWaveDefensePlayerCountStats implements WaveDefense
             case SHAMAN -> shaman;
             case ROGUE -> rogue;
             case ARCANIST -> arcanist;
+            case EVOKER -> evoker;
         };
     }
 

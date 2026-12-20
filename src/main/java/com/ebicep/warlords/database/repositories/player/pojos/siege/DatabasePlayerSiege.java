@@ -19,6 +19,7 @@ import org.springframework.data.mongodb.core.mapping.Field;
 import java.util.HashMap;
 import java.util.Map;
 
+// This class had to be modified in order to add a new class/spec.
 public class DatabasePlayerSiege implements PushedStatsWarlordsClasses.Siege, TracksAbilityStats {
 
     @Transient
@@ -30,6 +31,7 @@ public class DatabasePlayerSiege implements PushedStatsWarlordsClasses.Siege, Tr
     private DatabaseShamanSiege shaman = new DatabaseShamanSiege();
     private DatabaseRogueSiege rogue = new DatabaseRogueSiege();
     private DatabaseArcanistSiege arcanist = new DatabaseArcanistSiege();
+    private DatabaseEvokerSiege evoker = new DatabaseEvokerSiege();
     @Field("ability_stats")
     private Map<Ability<?>, AbstractAbilityStats<?, ?>> abilityStats = new HashMap<>();
 
@@ -70,6 +72,7 @@ public class DatabasePlayerSiege implements PushedStatsWarlordsClasses.Siege, Tr
             case SHAMAN -> shaman;
             case ROGUE -> rogue;
             case ARCANIST -> arcanist;
+            case EVOKER -> evoker;
         };
     }
 

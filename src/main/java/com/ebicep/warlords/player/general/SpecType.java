@@ -5,6 +5,7 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 
+// TODO: fix the display issue with these in the current resource pack. Possibly just change them outright
 public enum SpecType {
 
     DAMAGE("Damage", new ItemStack(Material.NETHER_WART, 1), "銌", NamedTextColor.RED),

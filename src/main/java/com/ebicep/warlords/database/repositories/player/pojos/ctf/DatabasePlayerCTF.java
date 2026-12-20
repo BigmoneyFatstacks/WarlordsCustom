@@ -19,6 +19,7 @@ import org.springframework.data.mongodb.core.mapping.Field;
 import java.util.HashMap;
 import java.util.Map;
 
+// This class had to be tweaked in order to add a new class/spec.
 public class DatabasePlayerCTF implements PushedStatsWarlordsClasses.CTF, TracksAbilityStats {
 
     @Transient
@@ -30,6 +31,7 @@ public class DatabasePlayerCTF implements PushedStatsWarlordsClasses.CTF, Tracks
     private DatabaseShamanCTF shaman = new DatabaseShamanCTF();
     private DatabaseRogueCTF rogue = new DatabaseRogueCTF();
     private DatabaseArcanistCTF arcanist = new DatabaseArcanistCTF();
+    private DatabaseEvokerCTF evoker = new DatabaseEvokerCTF();
     @Field("ability_stats")
     private Map<Ability<?>, AbstractAbilityStats<?, ?>> abilityStats = new HashMap<>();
 
@@ -68,6 +70,7 @@ public class DatabasePlayerCTF implements PushedStatsWarlordsClasses.CTF, Tracks
             case SHAMAN -> shaman;
             case ROGUE -> rogue;
             case ARCANIST -> arcanist;
+            case EVOKER -> evoker;
         };
     }
 

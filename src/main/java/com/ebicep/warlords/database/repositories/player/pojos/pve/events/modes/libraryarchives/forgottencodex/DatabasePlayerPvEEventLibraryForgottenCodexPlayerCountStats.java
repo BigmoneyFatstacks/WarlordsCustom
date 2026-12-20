@@ -10,6 +10,7 @@ import com.ebicep.warlords.database.repositories.player.pojos.pve.events.modes.l
 import com.ebicep.warlords.game.GameMode;
 import com.ebicep.warlords.player.general.Classes;
 
+// This class had to be tweaked in order to add a new class/spec.
 public class DatabasePlayerPvEEventLibraryForgottenCodexPlayerCountStats implements PvEEventLibraryArchivesForgottenCodexStatsWarlordsClasses {
 
     private DatabaseMagePvEEventLibraryForgottenCodex mage = new DatabaseMagePvEEventLibraryForgottenCodex();
@@ -18,6 +19,7 @@ public class DatabasePlayerPvEEventLibraryForgottenCodexPlayerCountStats impleme
     private DatabaseShamanPvEEventLibraryForgottenCodex shaman = new DatabaseShamanPvEEventLibraryForgottenCodex();
     private DatabaseRoguePvEEventLibraryForgottenCodex rogue = new DatabaseRoguePvEEventLibraryForgottenCodex();
     private DatabaseArcanistPvEEventLibraryForgottenCodex arcanist = new DatabaseArcanistPvEEventLibraryForgottenCodex();
+    private DatabaseEvokerPvEEventLibraryForgottenCodex evoker = new DatabaseEvokerPvEEventLibraryForgottenCodex();
 
     @Override
     public PvEEventLibraryArchivesForgottenCodexStatsWarlordsSpecs getClass(Classes classes) {
@@ -28,6 +30,7 @@ public class DatabasePlayerPvEEventLibraryForgottenCodexPlayerCountStats impleme
             case SHAMAN -> shaman;
             case ROGUE -> rogue;
             case ARCANIST -> arcanist;
+            case EVOKER -> evoker;
         };
     }
 

@@ -14,6 +14,7 @@ import java.util.Arrays;
 import java.util.function.BinaryOperator;
 import java.util.function.Function;
 
+// This class had to be tweaked in order to add a new class/spec.
 public interface StatsWarlordsClasses<
         DatabaseGameT extends DatabaseGameBase<DatabaseGamePlayerT>,
         DatabaseGamePlayerT extends DatabaseGamePlayerBase,
@@ -105,12 +106,15 @@ public interface StatsWarlordsClasses<
             case CONJURER -> getConjurer();
             case SENTINEL -> getSentinel();
             case LUMINARY -> getLuminary();
+            case SUMMONER -> getSummoner();
+            case ILLUSIONER -> getIllusioner();
+            case DIVINER -> getDiviner();
         };
     }
 
     @Override
     default R[] getClasses() {
-        return (R[]) new DatabaseWarlordsSpecs[]{getMage(), getWarrior(), getPaladin(), getShaman(), getRogue(), getArcanist()};
+        return (R[]) new DatabaseWarlordsSpecs[]{getMage(), getWarrior(), getPaladin(), getShaman(), getRogue(), getArcanist(), getEvoker()};
     }
 
     @Override
@@ -141,6 +145,11 @@ public interface StatsWarlordsClasses<
     @Override
     default R getArcanist() {
         return getClass(Classes.ARCANIST);
+    }
+
+    @Override
+    default R getEvoker() {
+        return getClass(Classes.EVOKER);
     }
 
     @Nonnull

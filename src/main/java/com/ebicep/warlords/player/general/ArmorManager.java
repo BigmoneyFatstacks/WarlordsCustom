@@ -30,6 +30,7 @@ import org.bukkit.inventory.meta.trim.TrimMaterial;
 import javax.annotation.Nullable;
 import java.util.List;
 
+// This file had to be modified to add a new class/spec. Helmets
 public class ArmorManager {
 
     public static final List<Component> HELMET_DESCRIPTION = WordWrap.wrap(Component.text("A cosmetic item for your head. Each class has a different piece of headgear.",
@@ -331,6 +332,31 @@ public class ArmorManager {
                 Classes.ARCANIST,
                 new ItemStack(Material.CHERRY_DOOR),
                 new ItemStack(Material.CYAN_CANDLE)
+        ),
+
+        SIMPLE_EVOKER_HELMET(
+                "Simple Evoker Helmet",
+                Classes.ARCANIST,
+                new ItemStack(Material.CRIMSON_DOOR),
+                new ItemStack(Material.TORCH)
+        ),
+        GREATER_EVOKER_HELMET(
+                "Greater Evoker Helmet",
+                Classes.ARCANIST,
+                new ItemStack(Material.BELL),
+                new ItemStack(Material.SOUL_TORCH)
+        ),
+        MASTERWORK_EVOKER_HELMET(
+                "Masterwork Evoker Helmet",
+                Classes.ARCANIST,
+                new ItemStack(Material.BIRCH_FENCE_GATE),
+                new ItemStack(Material.COPPER_TORCH)
+        ),
+        LEGENDARY_EVOKER_HELMET(
+                "Legendary Evoker Helmet",
+                Classes.ARCANIST,
+                new ItemStack(Material.SPRUCE_FENCE_GATE),
+                new ItemStack(Material.REDSTONE_TORCH)
         ),
 
         ;

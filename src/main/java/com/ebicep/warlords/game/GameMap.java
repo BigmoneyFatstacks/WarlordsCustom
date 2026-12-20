@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
 
+// TODO: Add more maps for CTF
 public abstract class GameMap {
 
     public static final GameMap ACROPOLIS = new Acropolis();

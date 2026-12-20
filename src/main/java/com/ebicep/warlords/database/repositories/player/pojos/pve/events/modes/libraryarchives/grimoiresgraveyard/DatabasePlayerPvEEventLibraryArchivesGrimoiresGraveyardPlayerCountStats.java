@@ -9,6 +9,7 @@ import com.ebicep.warlords.database.repositories.player.pojos.pve.events.modes.l
 import com.ebicep.warlords.game.GameMode;
 import com.ebicep.warlords.player.general.Classes;
 
+// This class had to be modified in order to add a new class/spec.
 public class DatabasePlayerPvEEventLibraryArchivesGrimoiresGraveyardPlayerCountStats implements PvEEventLibraryArchivesGrimoiresGraveyardStatsWarlordsClasses {
 
     private DatabaseMagePvEEventLibraryArchivesGrimoiresGraveyard mage = new DatabaseMagePvEEventLibraryArchivesGrimoiresGraveyard();
@@ -17,6 +18,7 @@ public class DatabasePlayerPvEEventLibraryArchivesGrimoiresGraveyardPlayerCountS
     private DatabaseShamanPvEEventLibraryArchivesGrimoiresGraveyard shaman = new DatabaseShamanPvEEventLibraryArchivesGrimoiresGraveyard();
     private DatabaseRoguePvEEventLibraryArchivesGrimoiresGraveyard rogue = new DatabaseRoguePvEEventLibraryArchivesGrimoiresGraveyard();
     private DatabaseArcanistPvEEventLibraryArchivesGrimoiresGraveyard arcanist = new DatabaseArcanistPvEEventLibraryArchivesGrimoiresGraveyard();
+    private DatabaseEvokerPvEEventLibraryArchivesGrimoiresGraveyard evoker = new DatabaseEvokerPvEEventLibraryArchivesGrimoiresGraveyard();
 
     @Override
     public PvEEventLibraryArchivesGrimoiresGraveyardStatsWarlordsSpecs getClass(Classes classes) {
@@ -27,6 +29,7 @@ public class DatabasePlayerPvEEventLibraryArchivesGrimoiresGraveyardPlayerCountS
             case SHAMAN -> shaman;
             case ROGUE -> rogue;
             case ARCANIST -> arcanist;
+            case EVOKER -> evoker;
         };
     }
 

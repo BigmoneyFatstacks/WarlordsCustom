@@ -8,6 +8,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static com.ebicep.warlords.player.general.Specializations.*;
+import static com.ebicep.warlords.player.general.Specializations.DIVINER;
+import static com.ebicep.warlords.player.general.Specializations.ILLUSIONER;
+import static com.ebicep.warlords.player.general.Specializations.SUMMONER;
 
 public enum Classes {
     MAGE(
@@ -51,6 +54,13 @@ public enum Classes {
             new ItemStack(Material.PURPLE_DYE),
             "The Arcanist is a formidable class with unparalleled mastery over the Hex arts by tapping into a wellspring of raw magical energy.",
             CONJURER, SENTINEL, LUMINARY
+    ),
+    EVOKER(
+            "Evoker",
+            List.of("evo"),
+            new ItemStack(Material.PURPLE_DYE),
+            "The Evoker is a master of conjuration magic, be it eldritch or divine.",
+            SUMMONER, ILLUSIONER, DIVINER
     );
 
     public static final Classes[] VALUES = values();

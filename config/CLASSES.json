@@ -330,6 +330,60 @@
           "SANCTIFIED_BEACON",
           "DIVINE_BLESSING"
         ]
+      },
+      "summoner": {
+        "className": "Evoker",
+        "name": "Summoner",
+        "maxHealth": 5200,
+        "maxEnergy": 305,
+        "energyPerSec": 14,
+        "energyPerHit": 20,
+        "damageResistance": 0,
+        "speed": 0,
+        "knockbackResistance": 0,
+        "abilities": [
+          "POISONOUS_HEX",
+          "SOULFIRE_BEAM",
+          "ENERGY_SEER_CONJURER",
+          "CONTAGIOUS_FACADE",
+          "ASTRAL_PLAGUE"
+        ]
+      },
+      "illusioner": {
+        "className": "Evoker",
+        "name": "Illusioner",
+        "maxHealth": 6000,
+        "maxEnergy": 305,
+        "energyPerSec": 14,
+        "energyPerHit": 20,
+        "damageResistance": 15,
+        "speed": 0,
+        "knockbackResistance": 0,
+        "abilities": [
+          "FORTIFYING_HEX",
+          "GUARDIAN_BEAM",
+          "ENERGY_SEER_SENTINEL",
+          "MYSTICAL_BARRIER",
+          "SANCTUARY"
+        ]
+      },
+      "diviner": {
+        "className": "Evoker",
+        "name": "Diviner",
+        "maxHealth": 5500,
+        "maxEnergy": 375,
+        "energyPerSec": 14,
+        "energyPerHit": 20,
+        "damageResistance": 0,
+        "speed": 0,
+        "knockbackResistance": 0,
+        "abilities": [
+          "MERCIFUL_HEX",
+          "RAY_OF_LIGHT",
+          "ENERGY_SEER_LUMINARY",
+          "SANCTIFIED_BEACON",
+          "DIVINE_BLESSING"
+        ]
       }
     },
     "pve": {

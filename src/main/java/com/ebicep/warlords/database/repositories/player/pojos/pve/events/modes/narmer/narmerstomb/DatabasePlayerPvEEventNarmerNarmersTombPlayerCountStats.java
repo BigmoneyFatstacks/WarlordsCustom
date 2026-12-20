@@ -10,6 +10,7 @@ import com.ebicep.warlords.database.repositories.player.pojos.pve.events.modes.n
 import com.ebicep.warlords.game.GameMode;
 import com.ebicep.warlords.player.general.Classes;
 
+// This class had to be modified in order to add a new class/spec.
 public class DatabasePlayerPvEEventNarmerNarmersTombPlayerCountStats implements PvEEventNarmerNarmersTombStatsWarlordsClasses {
 
     private DatabaseMagePvEEventNarmerNarmersTomb mage = new DatabaseMagePvEEventNarmerNarmersTomb();
@@ -18,6 +19,7 @@ public class DatabasePlayerPvEEventNarmerNarmersTombPlayerCountStats implements 
     private DatabaseShamanPvEEventNarmerNarmersTomb shaman = new DatabaseShamanPvEEventNarmerNarmersTomb();
     private DatabaseRoguePvEEventNarmerNarmersTomb rogue = new DatabaseRoguePvEEventNarmerNarmersTomb();
     private DatabaseArcanistPvEEventNarmerNarmersTomb arcanist = new DatabaseArcanistPvEEventNarmerNarmersTomb();
+    private DatabaseEvokerPvEEventNarmerNarmersTomb evoker = new DatabaseEvokerPvEEventNarmerNarmersTomb();
 
     @Override
     public PvEEventNarmerNarmersTombStatsWarlordsSpecs getClass(Classes classes) {
@@ -28,6 +30,7 @@ public class DatabasePlayerPvEEventNarmerNarmersTombPlayerCountStats implements 
             case SHAMAN -> shaman;
             case ROGUE -> rogue;
             case ARCANIST -> arcanist;
+            case EVOKER -> evoker;
         };
     }
 

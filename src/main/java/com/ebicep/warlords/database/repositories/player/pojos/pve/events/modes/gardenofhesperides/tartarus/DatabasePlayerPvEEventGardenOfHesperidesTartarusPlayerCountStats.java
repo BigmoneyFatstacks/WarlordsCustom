@@ -9,6 +9,7 @@ import com.ebicep.warlords.database.repositories.player.pojos.pve.events.modes.g
 import com.ebicep.warlords.game.GameMode;
 import com.ebicep.warlords.player.general.Classes;
 
+// This class had to be tweaked in order to add a new class/spec.
 public class DatabasePlayerPvEEventGardenOfHesperidesTartarusPlayerCountStats implements PvEEventGardenOfHesperidesTartarusStatsWarlordsClasses {
 
     private DatabaseMagePvEEventGardenOfHesperidesTartarus mage = new DatabaseMagePvEEventGardenOfHesperidesTartarus();
@@ -17,6 +18,7 @@ public class DatabasePlayerPvEEventGardenOfHesperidesTartarusPlayerCountStats im
     private DatabaseShamanPvEEventGardenOfHesperidesTartarus shaman = new DatabaseShamanPvEEventGardenOfHesperidesTartarus();
     private DatabaseRoguePvEEventGardenOfHesperidesTartarus rogue = new DatabaseRoguePvEEventGardenOfHesperidesTartarus();
     private DatabaseArcanistPvEEventGardenOfHesperidesTartarus arcanist = new DatabaseArcanistPvEEventGardenOfHesperidesTartarus();
+    private DatabaseEvokerPvEEventGardenOfHesperidesTartarus evoker = new DatabaseEvokerPvEEventGardenOfHesperidesTartarus();
 
     @Override
     public PvEEventGardenOfHesperidesTartarusStatsWarlordsSpecs getClass(Classes classes) {
@@ -27,6 +29,7 @@ public class DatabasePlayerPvEEventGardenOfHesperidesTartarusPlayerCountStats im
             case SHAMAN -> shaman;
             case ROGUE -> rogue;
             case ARCANIST -> arcanist;
+            case EVOKER -> evoker;
         };
     }
 

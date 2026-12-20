@@ -13,6 +13,7 @@ import com.ebicep.warlords.game.GameMode;
 import com.ebicep.warlords.player.general.Classes;
 import org.springframework.data.annotation.Transient;
 
+// This class had to be tweaked in order to add a new class/spec.
 public class DatabasePlayerDuel implements PushedStatsWarlordsClasses.Duel {
 
     @Transient
@@ -24,6 +25,7 @@ public class DatabasePlayerDuel implements PushedStatsWarlordsClasses.Duel {
     private DatabaseShamanDuel shaman = new DatabaseShamanDuel();
     private DatabaseRogueDuel rogue = new DatabaseRogueDuel();
     private DatabaseArcanistDuel arcanist = new DatabaseArcanistDuel();
+    private DatabaseEvokerDuel evoker = new DatabaseEvokerDuel();
 
     @Override
     public StatsWarlordsSpecs<DatabaseGameDuel, DatabaseGamePlayerDuel, DuelStats> getClass(Classes classes) {
@@ -34,6 +36,7 @@ public class DatabasePlayerDuel implements PushedStatsWarlordsClasses.Duel {
             case SHAMAN -> shaman;
             case ROGUE -> rogue;
             case ARCANIST -> arcanist;
+            case EVOKER -> evoker;
         };
     }
 

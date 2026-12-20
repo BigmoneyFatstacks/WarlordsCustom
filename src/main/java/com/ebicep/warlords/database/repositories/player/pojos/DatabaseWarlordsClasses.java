@@ -5,6 +5,7 @@ import com.ebicep.warlords.database.repositories.games.pojos.DatabaseGamePlayerB
 import com.ebicep.warlords.player.general.Classes;
 import com.ebicep.warlords.player.general.Specializations;
 
+// This class had to be tweaked in order to add a new class/spec.
 public interface DatabaseWarlordsClasses<DatabaseGameT extends DatabaseGameBase<DatabaseGamePlayerT>,
         DatabaseGamePlayerT extends DatabaseGamePlayerBase,
         T extends Stats<DatabaseGameT, DatabaseGamePlayerT>,
@@ -99,6 +100,20 @@ public interface DatabaseWarlordsClasses<DatabaseGameT extends DatabaseGameBase<
 
     default T getLuminary() {
         return getArcanist().getSpecs()[2];
+    }
+
+    R getEvoker();
+
+    default T getSummoner() {
+        return getEvoker().getSpecs()[0];
+    }
+
+    default T getIllusioner() {
+        return getEvoker().getSpecs()[1];
+    }
+
+    default T getDiviner() {
+        return getEvoker().getSpecs()[2];
     }
 
 }

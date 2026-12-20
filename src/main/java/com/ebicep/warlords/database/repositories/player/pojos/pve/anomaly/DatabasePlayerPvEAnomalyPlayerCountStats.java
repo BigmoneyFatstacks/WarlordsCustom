@@ -9,6 +9,7 @@ import com.ebicep.warlords.database.repositories.player.pojos.pve.anomaly.classe
 import com.ebicep.warlords.game.GameMode;
 import com.ebicep.warlords.player.general.Classes;
 
+// This class had to be tweaked in order to add a new class/spec.
 public class DatabasePlayerPvEAnomalyPlayerCountStats implements AnomalyStatsWarlordsClasses {
 
     private DatabaseMagePvEAnomaly mage = new DatabaseMagePvEAnomaly();
@@ -17,6 +18,7 @@ public class DatabasePlayerPvEAnomalyPlayerCountStats implements AnomalyStatsWar
     private DatabaseShamanPvEAnomaly shaman = new DatabaseShamanPvEAnomaly();
     private DatabaseRoguePvEAnomaly rogue = new DatabaseRoguePvEAnomaly();
     private DatabaseArcanistPvEAnomaly arcanist = new DatabaseArcanistPvEAnomaly();
+    private DatabaseEvokerPvEAnomaly evoker = new DatabaseEvokerPvEAnomaly();
 
     @Override
     public AnomalyStatsWarlordsSpecs getClass(Classes classes) {
@@ -27,6 +29,7 @@ public class DatabasePlayerPvEAnomalyPlayerCountStats implements AnomalyStatsWar
             case SHAMAN -> shaman;
             case ROGUE -> rogue;
             case ARCANIST -> arcanist;
+            case EVOKER -> evoker;
         };
     }
 

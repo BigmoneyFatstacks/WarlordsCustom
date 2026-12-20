@@ -10,6 +10,7 @@ import com.ebicep.warlords.database.repositories.player.pojos.pve.events.modes.i
 import com.ebicep.warlords.game.GameMode;
 import com.ebicep.warlords.player.general.Classes;
 
+// This class had to be tweaked in order to add a new class/spec.
 public class DatabasePlayerPvEEventTheBorderLineOfIllusionPlayerCountStats implements PvEEventIlluminaTheBorderLineOfIllusionStatsWarlordsClasses {
 
     private DatabaseMagePvEEventTheBorderLineOfIllusion mage = new DatabaseMagePvEEventTheBorderLineOfIllusion();
@@ -18,6 +19,7 @@ public class DatabasePlayerPvEEventTheBorderLineOfIllusionPlayerCountStats imple
     private DatabaseShamanPvEEventTheBorderLineOfIllusion shaman = new DatabaseShamanPvEEventTheBorderLineOfIllusion();
     private DatabaseRoguePvEEventTheBorderLineOfIllusion rogue = new DatabaseRoguePvEEventTheBorderLineOfIllusion();
     private DatabaseArcanistPvEEventTheBorderLineOfIllusion arcanist = new DatabaseArcanistPvEEventTheBorderLineOfIllusion();
+    private DatabaseEvokerPvEEventTheBorderLineOfIllusion evoker = new DatabaseEvokerPvEEventTheBorderLineOfIllusion();
 
     @Override
     public PvEEventIlluminaTheBorderLineOfIllusionStatsWarlordsSpecs getClass(Classes classes) {
@@ -28,6 +30,7 @@ public class DatabasePlayerPvEEventTheBorderLineOfIllusionPlayerCountStats imple
             case SHAMAN -> shaman;
             case ROGUE -> rogue;
             case ARCANIST -> arcanist;
+            case EVOKER -> evoker;
         };
     }
 
