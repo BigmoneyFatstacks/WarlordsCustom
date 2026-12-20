@@ -192,7 +192,8 @@ public class WarlordsNewHotbarMenu {
                     hasRewardsForAny = true;
                 }
                 menu.setItem(
-                        i + 1 + (i >= 3 ? 1 : 0),
+                        // if evoker, slot 4, if not, default ordering
+                        value == Classes.EVOKER ? 4 : i + 1 + (i >= 3 ? 1 : 0),
                         1,
                         itemBuilder.get(),
                         (m, e) -> openLevelingRewardsMenuForClass(player, databasePlayer, value)

@@ -76,6 +76,9 @@ repositories {
 
 configurations.configureEach {
     exclude(group = "net.bytebuddy", module = "byte-buddy")
+    resolutionStrategy {
+        force("net.kyori:adventure-text-serializer-ansi:4.23.0")
+    }
 }
 
 dependencies {
@@ -124,7 +127,7 @@ dependencies {
 
     testImplementation("io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT")
     testImplementation("org.junit.jupiter:junit-jupiter:5.11.4")
-    testImplementation("org.junit.platform:junit-platform-launcher")
+    testImplementation("org.junit.platform:junit-platform-launcher:1.11.4")
     testImplementation("org.mockbukkit.mockbukkit:mockbukkit-v1.21:4.110.0")
     testImplementation("org.objenesis:objenesis:3.4")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")

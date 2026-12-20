@@ -7,7 +7,7 @@ import java.util.regex.Pattern;
 // Modified to replace slurs with obfuscated ASCII profanity to at least make it a bit funnier
 public final class ChatFilter {
 
-    private static final String REPLACEMENT = "§4§k$@#!%^&*";
+    private static final String REPLACEMENT = "§4§k@#!%^&*§r";
     private static final String SEPARATORS = "[\\s.,_*~/-]*";
     private static final String ALLOWED = "(?!n_1_9_9_4|n1\\s_gg\\s_[a@4])";
     private static final String WORDS =

@@ -336,25 +336,25 @@ public class ArmorManager {
 
         SIMPLE_EVOKER_HELMET(
                 "Simple Evoker Helmet",
-                Classes.ARCANIST,
+                Classes.EVOKER,
                 new ItemStack(Material.CRIMSON_DOOR),
                 new ItemStack(Material.TORCH)
         ),
         GREATER_EVOKER_HELMET(
                 "Greater Evoker Helmet",
-                Classes.ARCANIST,
+                Classes.EVOKER,
                 new ItemStack(Material.BELL),
                 new ItemStack(Material.SOUL_TORCH)
         ),
         MASTERWORK_EVOKER_HELMET(
                 "Masterwork Evoker Helmet",
-                Classes.ARCANIST,
+                Classes.EVOKER,
                 new ItemStack(Material.BIRCH_FENCE_GATE),
                 new ItemStack(Material.COPPER_TORCH)
         ),
         LEGENDARY_EVOKER_HELMET(
                 "Legendary Evoker Helmet",
-                Classes.ARCANIST,
+                Classes.EVOKER,
                 new ItemStack(Material.SPRUCE_FENCE_GATE),
                 new ItemStack(Material.REDSTONE_TORCH)
         ),

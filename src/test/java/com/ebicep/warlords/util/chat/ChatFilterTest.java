@@ -25,28 +25,28 @@ class ChatFilterTest {
             "ni gg er", "nig   ger", "n1g g3r", "NIG GER"
     })
     void replacesFilteredWords(String word) {
-        assertEquals("flowers", ChatFilter.filter(word));
-        assertEquals("you are a flowers, ok", ChatFilter.filter("you are a " + word + ", ok"));
+        assertEquals("§4§k@#!%^&*§r", ChatFilter.filter(word));
+        assertEquals("you are a §4§k@#!%^&*§r, ok", ChatFilter.filter("you are a " + word + ", ok"));
         assertTrue(ChatFilter.containsFilteredWord(word));
     }
 
     @Test
     void replacesEveryOccurrence() {
-        assertEquals("flowers flowers! (flowers)", ChatFilter.filter("nigger n i g g a! (retard)"));
+        assertEquals("§4§k@#!%^&*§r §4§k@#!%^&*§r! (§4§k@#!%^&*§r)", ChatFilter.filter("nigger n i g g a! (retard)"));
     }
 
     @Test
     void keepsNeighbouringWords() {
-        assertEquals("flowers is here", ChatFilter.filter("nigger is here"));
-        assertEquals("flowers 5 times", ChatFilter.filter("retar d 5 times"));
-        assertEquals("flowers so what", ChatFilter.filter("nig ga so what"));
-        assertEquals("you n flowers r here", ChatFilter.filter("you n nig ger r here"));
+        assertEquals("§4§k@#!%^&*§r is here", ChatFilter.filter("nigger is here"));
+        assertEquals("§4§k@#!%^&*§r 5 times", ChatFilter.filter("retar d 5 times"));
+        assertEquals("§4§k@#!%^&*§r so what", ChatFilter.filter("nig ga so what"));
+        assertEquals("you n §4§k@#!%^&*§r r here", ChatFilter.filter("you n nig ger r here"));
     }
 
     @ParameterizedTest
     @ValueSource(strings = {
             "snigger", "sniggered", "retardant", "Niger", "Nigeria", "night", "bigger", "trigger", "return a red card",
-            "i g g e r", "gg everyone", "flowers",
+            "i g g e r", "gg everyone", "§4§k@#!%^&*§r",
             "n1 gg a lot", "n1 gg 4 real", "back n 1994", "re tar down", "night gear", "nice try dude"
     })
     void leavesOtherTextAlone(String text) {
@@ -57,7 +57,7 @@ class ChatFilterTest {
     @Test
     void componentKeepsItsColor() {
         Component filtered = ChatFilter.filter(Component.text("hi nig ger", NamedTextColor.RED)).compact();
-        assertEquals(Component.text("hi flowers", NamedTextColor.RED), filtered);
+        assertEquals(Component.text("hi §4§k@#!%^&*§r", NamedTextColor.RED), filtered);
     }
 
     @ParameterizedTest
