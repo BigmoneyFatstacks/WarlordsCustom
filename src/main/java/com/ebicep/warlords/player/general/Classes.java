@@ -12,6 +12,7 @@ import static com.ebicep.warlords.player.general.Specializations.DIVINER;
 import static com.ebicep.warlords.player.general.Specializations.ILLUSIONER;
 import static com.ebicep.warlords.player.general.Specializations.SUMMONER;
 
+// This class had to be modified in order to add a new class/spec.
 public enum Classes {
     MAGE(
             "Mage",
@@ -58,7 +59,7 @@ public enum Classes {
     EVOKER(
             "Evoker",
             List.of("evo"),
-            new ItemStack(Material.PURPLE_DYE),
+            new ItemStack(Material.LIGHT_GRAY_DYE),
             "The Evoker is a master of conjuration magic, be it eldritch or divine.",
             SUMMONER, ILLUSIONER, DIVINER
     );

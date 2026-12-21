@@ -34,6 +34,7 @@ import java.util.Objects;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 
+// This class had to be modified to implement Simulacra as a concept.
 public class WarlordsNPC extends WarlordsEntity {
 
     protected float meleeCritChance;
@@ -96,14 +97,16 @@ public class WarlordsNPC extends WarlordsEntity {
         setSpawnGrave(false);
         setMaxHealthAndHeal(maxHealth);
 
-        if (!(warlordsMob instanceof BossMob)) {
-            MobHologram.CustomHologramLine healthLine = new MobHologram.CustomHologramLine(this::getHealthComponent);
-            healthLine.setTier(MobHologram.LineTier.HEALTH);
-            healthLine.setPersistent(true);
-            mobHologram.getCustomHologramLines().add(healthLine);
+        if(mobHologram!=null){
+            if (!(warlordsMob instanceof BossMob)) {
+                MobHologram.CustomHologramLine healthLine = new MobHologram.CustomHologramLine(this::getHealthComponent);
+                healthLine.setTier(MobHologram.LineTier.HEALTH);
+                healthLine.setPersistent(true);
+                mobHologram.getCustomHologramLines().add(healthLine);
+            }
+            mobHologram.getCustomHologramLines().add(new MobHologram.CustomHologramLine(this::getNameComponent));
+            mobHologram.update();
         }
-        mobHologram.getCustomHologramLines().add(new MobHologram.CustomHologramLine(this::getNameComponent));
-        mobHologram.update();
 
         if (warlordsMob instanceof BossMob) {
             bossHealthBar = RaidBossUtils.createHealthBar(
@@ -157,11 +160,13 @@ public class WarlordsNPC extends WarlordsEntity {
     @Override
     public boolean die(@Nullable WarlordsEntity attacker, WarlordsDeathEvent.DeathInfoBuilder deathInfoBuilder) {
         boolean dead = super.die(attacker, deathInfoBuilder);
-        if (dead) {
+        if (dead && shouldCleanUpOnDeath()) {
             cleanup();
         }
         return dead;
     }
+
+    protected boolean shouldCleanUpOnDeath(){return true;}
 
     @Override
     protected void addToSpecMinuteStats(Consumer<PlayerStatisticsMinute> consumer) {
@@ -270,10 +275,12 @@ public class WarlordsNPC extends WarlordsEntity {
 
         int rounded = Math.round(getCurrentHealth());
         if (rounded != lastDisplayedHealth) {
-            mobHologram.markTextDirty();
+            if (mobHologram != null) {mobHologram.markTextDirty();}
             lastDisplayedHealth = rounded;
         }
-        mobHologram.updatePosition();
+        if (mobHologram != null) {
+            mobHologram.updatePosition();
+        }
     }
 
     @Override
@@ -294,8 +301,10 @@ public class WarlordsNPC extends WarlordsEntity {
     @Override
     public void setDamageResistance(float damageResistance) {
         getSpec().setDamageResistance(Math.max(0, damageResistance));
-        mobHologram.markTextDirty();
-        mobHologram.update();
+        if (mobHologram != null) {
+            mobHologram.markTextDirty();
+            mobHologram.update();
+        }
         updateHealth();
     }
 
@@ -348,11 +357,11 @@ public class WarlordsNPC extends WarlordsEntity {
         }
         npc.data().remove(WARLORDS_ENTITY_METADATA);
         npc.destroy();
-        mobHologram.clearLines();
+        if(mobHologram!=null){mobHologram.clearLines();}
     }
 
     public void setHealthLineVisible(boolean visible) {
-        mobHologram.setLineVisible(MobHologram.LineTier.HEALTH, visible);
+        if(mobHologram!=null){mobHologram.setLineVisible(MobHologram.LineTier.HEALTH, visible);}
     }
 
     public int getStunTicks() {
@@ -365,8 +374,10 @@ public class WarlordsNPC extends WarlordsEntity {
 
     public void setNameColor(@Nonnull TextColor nameColor) {
         this.nameColor = nameColor;
-        mobHologram.markTextDirty();
-        mobHologram.update();
+        if (mobHologram != null) {
+            mobHologram.markTextDirty();
+            mobHologram.update();
+        }
     }
 
     public float getMinMeleeDamage() {

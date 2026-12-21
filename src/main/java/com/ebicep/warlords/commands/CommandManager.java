@@ -744,6 +744,8 @@ public class CommandManager {
         manager.registerCommand(new WhackAMoleCommand());
 
         manager.registerCommand(new AdventCalendarCommand());
+
+        manager.registerCommand(new SpawnSimulacrumCommand());
     }
 
     @Nullable

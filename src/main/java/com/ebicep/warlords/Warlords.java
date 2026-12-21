@@ -35,6 +35,8 @@ import com.ebicep.warlords.pve.consumables.ConsumableListener;
 import com.ebicep.warlords.pve.events.mastersworkfair.MasterworksFairManager;
 import com.ebicep.warlords.pve.mobs.tiers.PlayerMob;
 import com.ebicep.warlords.pve.rewards.types.PatreonReward;
+import com.ebicep.warlords.simulacra.SimulacraTabListener;
+import com.ebicep.warlords.simulacra.identity.SkinDB;
 import com.ebicep.warlords.util.BuildInfo;
 import com.ebicep.warlords.util.bukkit.HeadUtils;
 import com.ebicep.warlords.util.bukkit.packets.PacketUtils;
@@ -337,6 +339,7 @@ public class Warlords extends JavaPlugin {
     @Override
     public void onEnable() {
         instance = this;
+        SkinDB.load(this); // New: Skin DB for simulacra
         VERSION = this.getDescription().getVersion();
         BuildInfo.load(getClass());
         serverIP = this.getServer().getIp();
@@ -458,6 +461,7 @@ public class Warlords extends JavaPlugin {
         }
 
         PacketUtils.init(this);
+        SimulacraTabListener.register(this);
         HologramManager.init(this);
 
         startWarlordsEntitiesLoop();

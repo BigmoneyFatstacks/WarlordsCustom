@@ -11,6 +11,8 @@ import com.ebicep.warlords.player.ingame.WarlordsPlayer;
 import com.ebicep.warlords.player.ingame.WarlordsPlayerDisguised;
 import com.ebicep.warlords.player.ingame.cooldowns.AbstractCooldown;
 import com.ebicep.warlords.player.ingame.instances.type.PlayerNameInstance;
+import com.ebicep.warlords.simulacra.SimulacraTabListener;
+import com.ebicep.warlords.simulacra.Simulacrum;
 import com.ebicep.warlords.util.java.JavaUtils;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
@@ -24,6 +26,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.*;
 
+// This class had to be modified to allow simulacra to appear in the tab list.
 public class PlayingStateScoreboardUpdater {
 
     private static final TextComponent WHITE_FLAG = Component.text("⚑", NamedTextColor.WHITE);
@@ -33,6 +36,10 @@ public class PlayingStateScoreboardUpdater {
 
     private final Game game;
     private final Map<UUID, GamePlayer> gamePlayers = new HashMap<>();
+    // contains both players and simulacra
+    private final Map<UUID, WarlordsEntity> gameEntities = new HashMap<>();
+    // making player health display work with both simulacra and players
+    private final Map<UUID, Integer> entityHealth = new HashMap<>();
     private final Map<WarlordsEntity, WarlordsPlayerName> cachedNames = new HashMap<>();
     private final Set<UUID> dirtyViewers = new HashSet<>();
     private final Set<UUID> dirtyTargets = new HashSet<>();
@@ -81,6 +88,8 @@ public class PlayingStateScoreboardUpdater {
     }
 
     public void removePlayer(UUID uuid) {
+        gameEntities.remove(uuid);
+        entityHealth.remove(uuid);
         gamePlayers.remove(uuid);
         cachedNames.remove(Warlords.getPlayer(uuid));
         dirtyViewers.remove(uuid);
@@ -92,6 +101,8 @@ public class PlayingStateScoreboardUpdater {
     }
 
     public void clearCaches() {
+        gameEntities.clear();
+        entityHealth.clear();
         gamePlayers.clear();
         cachedNames.clear();
         dirtyViewers.clear();
@@ -113,9 +124,12 @@ public class PlayingStateScoreboardUpdater {
             if (!inBucket(uuid, bucket, UPDATE_INTERVAL)) {
                 continue;
             }
-            flushTabName(uuid);
             flushHealthForViewer(uuid);
             flushSidebar(uuid);
+        }
+        // should include all entities
+        for (UUID uuid : Set.copyOf(dirtyTabNames)){
+            flushTabName(uuid);
         }
         // Only clear after all pending viewers flushed; mid-cycle dirty re-adds them.
         if (pendingHealthViewers.isEmpty()) {
@@ -132,7 +146,10 @@ public class PlayingStateScoreboardUpdater {
             return;
         }
         int bucket = nameTick++ % NAME_INTERVAL;
-        Set<UUID> targets = dirtyTargets.isEmpty() ? Set.copyOf(gamePlayers.keySet()) : Set.copyOf(dirtyTargets);
+        //Set<UUID> targets = dirtyTargets.isEmpty() ? Set.copyOf(gamePlayers.keySet()) : Set.copyOf(dirtyTargets);
+        Set<UUID> targets = dirtyTargets.isEmpty()
+                ? Set.copyOf(gameEntities.keySet())
+                : Set.copyOf(dirtyTargets);
         for (UUID viewerUuid : gamePlayers.keySet()) {
             if (!inBucket(viewerUuid, bucket, NAME_INTERVAL)) {
                 continue;
@@ -155,34 +172,38 @@ public class PlayingStateScoreboardUpdater {
         if (!dirtyTabNames.remove(uuid)) {
             return;
         }
-        GamePlayer gamePlayer = gamePlayers.get(uuid);
-        if (gamePlayer == null) {
-            return;
-        }
-        WarlordsPlayer warlordsPlayer = gamePlayer.getWarlordsPlayer();
-        if (warlordsPlayer == null || !(warlordsPlayer.getEntity() instanceof Player player)) {
+
+        WarlordsEntity entity = gameEntities.get(uuid);
+        if(entity==null || !(entity.getEntity() instanceof Player player)){
             dirtyTabNames.add(uuid);
             return;
         }
-        Component classComponent = getClassComponent(warlordsPlayer);
-        Component levelComponent = getLevelComponent(uuid, warlordsPlayer);
+
+        Component classComponent = getClassComponent(entity);
+        Component levelComponent = getLevelComponent(uuid, entity);
 
         TextComponent.Builder baseSuffix = Component.text().append(levelComponent);
-        TextComponent.Builder playerTabName = Component
-                .text()
+        TextComponent.Builder playerTabName = Component.text()
                 .append(classComponent)
-                .append(Component.text(warlordsPlayer.getName(), warlordsPlayer.getTeam().getTeamColor()))
+                .append(Component.text(entity.getName(), entity.getTeam().getTeamColor()))
                 .append(levelComponent);
-        if (warlordsPlayer.getCarriedFlag() != null) {
+
+        if (entity.getCarriedFlag() != null) {
             baseSuffix.append(WHITE_FLAG_SPACE);
             playerTabName.append(WHITE_FLAG);
         }
-        WarlordsPlayerName name = cachedNames.computeIfAbsent(warlordsPlayer, k -> new WarlordsPlayerName());
+
+        Component finalTabName = playerTabName.build();
+
+        WarlordsPlayerName name = cachedNames.computeIfAbsent(entity, k -> new WarlordsPlayerName());
         name.setBasePrefix(classComponent);
         name.setBaseSuffix(baseSuffix.build());
-        player.playerListName(playerTabName.build());
+
+        if(entity instanceof Simulacrum){SimulacraTabListener.setDisplayName(player.getUniqueId(), finalTabName);}
+        player.playerListName(finalTabName);
+
         // Base parts feed above-head overlays; re-dirty in case names already flushed this period.
-        markNamesDirty(warlordsPlayer);
+        markNamesDirty(entity);
     }
 
     private void flushSidebar(UUID uuid) {
@@ -196,8 +217,43 @@ public class PlayingStateScoreboardUpdater {
     }
 
     private void validGamePlayersCache() {
+
+        Set<UUID> currentParticipants = new HashSet<>(game.getPlayers().keySet());
+
+        // remove participants who've left the game
+        gameEntities.keySet().removeIf(uuid -> {
+            if (!currentParticipants.contains(uuid)) {
+                cachedNames.remove(Warlords.getPlayer(uuid));
+                dirtyViewers.addAll(gamePlayers.keySet());
+                return true;
+            }
+            return false;
+        });
+
+        // add every registered participant, including NPCs
+        for (UUID uuid : currentParticipants) {
+            WarlordsEntity entity = Warlords.getPlayer(uuid);
+
+            if (entity == null) {
+                continue;
+            }
+
+            if (gameEntities.putIfAbsent(uuid, entity) == null) {
+                dirtyTabNames.add(uuid);
+                dirtyTargets.add(uuid);
+                dirtyViewers.addAll(gamePlayers.keySet());
+            }
+
+            int currentHealth = Math.round(entity.getCurrentHealth());
+            Integer previousHealth = entityHealth.put(uuid, currentHealth);
+
+            if(previousHealth==null || previousHealth != currentHealth){markHealthDirty(uuid);}
+        }
+
+        // Original code VVV
         game.forEachOnlinePlayer((player, team) -> {
-            WarlordsEntity p = Warlords.getPlayer(player);
+            WarlordsEntity entity = Warlords.getPlayer(player);
+            if(!(entity instanceof WarlordsPlayer p)){return;}
             UUID uuid = player.getUniqueId();
             GamePlayer gp = gamePlayers.get(uuid);
             int newHealth = p == null ? 0 : Math.round(p.getCurrentHealth());
@@ -223,6 +279,13 @@ public class PlayingStateScoreboardUpdater {
 
     @Nonnull
     private static Component getLevelComponent(UUID uuid, WarlordsEntity otherWarlordsPlayer) {
+        if(!(otherWarlordsPlayer instanceof WarlordsPlayer)){
+            return Component.textOfChildren(
+                    Component.text(" [", NamedTextColor.DARK_GRAY),
+                    Component.text("Sim", NamedTextColor.GRAY),
+                    Component.text("] ", NamedTextColor.DARK_GRAY)
+            );
+        }
         return ExperienceManager.getLevelStringBracket(ExperienceManager.getLevelForSpec(uuid, otherWarlordsPlayer.getSpecClass()));
     }
 
@@ -256,21 +319,22 @@ public class PlayingStateScoreboardUpdater {
         }
         if (newHealth) {
             viewer.setHealthObjectiveInitialized(true);
-            for (GamePlayer target : gamePlayers.values()) {
+            for (WarlordsEntity target : gameEntities.values()) {
                 applyHealthScore(health, target);
             }
             return;
         }
         for (UUID targetUuid : dirtyHealthTargets) {
-            applyHealthScore(health, gamePlayers.get(targetUuid));
+            applyHealthScore(health, gameEntities.get(targetUuid));
         }
     }
 
-    private static void applyHealthScore(Objective health, @Nullable GamePlayer target) {
-        if (target == null || target.getWarlordsPlayer() == null) {
+    private static void applyHealthScore(Objective health, @Nullable WarlordsEntity target) {
+        if (target == null || target.getEntity() == null || !target.getEntity().isValid()) {
             return;
         }
-        health.getScore(target.getWarlordsPlayer().getName()).setScore(target.getHealth());
+        String scoreboardName = ((CraftEntity) target.getEntity()).getHandle().getScoreboardName();
+        health.getScore(scoreboardName).setScore(Math.round(target.getCurrentHealth()));
     }
 
     private void updateNamesForViewer(@Nonnull GamePlayer viewerGamePlayer, @Nonnull Set<UUID> targetUuids) {
@@ -279,14 +343,11 @@ public class PlayingStateScoreboardUpdater {
         Scoreboard scoreboard = customScoreboard.getScoreboard();
 
         for (UUID targetUuid : targetUuids) {
-            GamePlayer targetGamePlayer = gamePlayers.get(targetUuid);
-            if (targetGamePlayer == null) {
+            WarlordsEntity target = gameEntities.get(targetUuid);
+            if(target==null || target.getTeam()==null || target.getEntity()==null || !target.getEntity().isValid() || target instanceof WarlordsPlayerDisguised){
                 continue;
             }
-            WarlordsPlayer target = targetGamePlayer.getWarlordsPlayer();
-            if (target == null || target instanceof WarlordsPlayerDisguised) {
-                continue;
-            }
+
             WarlordsPlayerName name = cachedNames.computeIfAbsent(target, k -> new WarlordsPlayerName(target));
 
             Entity entity = target.getEntity();
@@ -339,10 +400,11 @@ public class PlayingStateScoreboardUpdater {
         return team;
     }
 
+    // Changed to accept WarlordsEntity
     private static OverlayResult buildOverlay(
             @Nonnull WarlordsPlayerName name,
             @Nullable WarlordsPlayer viewer,
-            @Nonnull WarlordsPlayer target
+            @Nonnull WarlordsEntity target
     ) {
         TextComponent.Builder prefix = Component.text();
         TextComponent.Builder suffix = Component.text();

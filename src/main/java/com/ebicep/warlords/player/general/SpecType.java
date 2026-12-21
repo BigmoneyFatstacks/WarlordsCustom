@@ -8,9 +8,9 @@ import org.bukkit.inventory.ItemStack;
 // TODO: fix the display issue with these in the current resource pack. Possibly just change them outright
 public enum SpecType {
 
-    DAMAGE("Damage", new ItemStack(Material.NETHER_WART, 1), "銌", NamedTextColor.RED),
-    TANK("Tank", new ItemStack(Material.CLAY_BALL, 1), "鉰", NamedTextColor.YELLOW),
-    HEALER("Healer", new ItemStack(Material.CYAN_DYE), "銀", NamedTextColor.GREEN),
+    DAMAGE("Damage", new ItemStack(Material.NETHER_WART, 1), "\uD83D\uDDE1", NamedTextColor.RED), //銌
+    TANK("Tank", new ItemStack(Material.CLAY_BALL, 1), "◎", NamedTextColor.YELLOW), //鉰
+    HEALER("Healer", new ItemStack(Material.CYAN_DYE), "⌘", NamedTextColor.GREEN), //銀
 
     ;
 

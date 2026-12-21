@@ -137,13 +137,13 @@ public enum Specializations {
             List.of("sum"),
             Component.text("A damage-oriented Evoker specialization that uses fang attacks and conjuration magic to defeat their foes.", NamedTextColor.GRAY),
             SpecType.DAMAGE,
-            POISONOUS_HEX, SOULFIRE_BEAM, ENERGY_SEER_CONJURER, CONTAGIOUS_FACADE, ASTRAL_PLAGUE
+            EARTHEN_SPIKE, SEISMIC_WAVE_BERSERKER, WINDFURY_WEAPON, HOLY_RADIANCE_AVENGER, LIGHTNING_ROD
     ),
     ILLUSIONER("Illusioner",
             List.of("ill"),
             Component.text("A defense-oriented Evoker specialization that plays tricks on its enemies and draws their attention.", NamedTextColor.GRAY),
             SpecType.TANK,
-            FORTIFYING_HEX, GUARDIAN_BEAM, ENERGY_SEER_SENTINEL, MYSTICAL_BARRIER, SANCTUARY
+            EARTHEN_SPIKE, SEISMIC_WAVE_DEFENDER, LIGHT_INFUSION_PROTECTOR, ARCANE_SHIELD_CRYOMANCER, ORBS_OF_LIFE
     ),
     DIVINER("Diviner",
             List.of("div"),
@@ -151,7 +151,7 @@ public enum Specializations {
                     NamedTextColor.GRAY
             ),
             SpecType.HEALER,
-            MERCIFUL_HEX, RAY_OF_LIGHT, ENERGY_SEER_LUMINARY, SANCTIFIED_BEACON, DIVINE_BLESSING
+            EARTHEN_SPIKE, WATER_BREATH, EARTHLIVING_WEAPON, HEALING_TOTEM, HEALING_RAIN
     ),
 
     ;

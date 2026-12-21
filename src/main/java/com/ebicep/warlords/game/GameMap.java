@@ -16,7 +16,7 @@ import java.util.List;
 // TODO: Add more maps for CTF
 public abstract class GameMap {
 
-    public static final GameMap ACROPOLIS = new Acropolis();
+    public static final GameMap ACROPOLIS = new Acropolis(); // TODO:
     public static final GameMap APERTURE = new Aperture();
     public static final GameMap ARATHI = new Arathi();
     public static final GameMap BLACK_TEMPLE = new BlackTemple();
@@ -25,27 +25,27 @@ public abstract class GameMap {
     public static final GameMap DEBUG = new Practice();
     public static final GameMap DORIVEN_BASIN = new DorivenBasin();
     public static final GameMap FALSTAD_GATE = new FalstadGate();
-    public static final GameMap FORGOTTEN_CODEX = new ForgottenCodex();
+    public static final GameMap FORGOTTEN_CODEX = new ForgottenCodex(); // TODO
     public static final GameMap GORGE_REMASTERED = new GorgeRemastered();
     public static final GameMap GORGE_REMASTERED_SIEGE = new GorgeRemasteredSiege();
-    public static final GameMap GRIMOIRES_GRAVEYARD = new GrimoiresGraveyard();
-    public static final GameMap HEAVEN_WILL = new HeavensWill();
+    public static final GameMap GRIMOIRES_GRAVEYARD = new GrimoiresGraveyard(); // TODO
+    public static final GameMap HEAVEN_WILL = new HeavensWill(); // TODO
     public static final GameMap ILLUSION_APERTURE = new IllusionAperture();
-    public static final GameMap ILLUSION_CROSSFIRE = new IllusionCrossfire();
+    public static final GameMap ILLUSION_CROSSFIRE = new IllusionCrossfire(); // TODO
     public static final GameMap ILLUSION_PHANTOM = new IllusionPhantom();
-    public static final GameMap ILLUSION_RIFT = new IllusionRift();
-    public static final GameMap ILLUSION_RIFT_EVENT_1 = new CombatantsCavernMode1();
-    public static final GameMap ILLUSION_RIFT_EVENT_2 = new CombatantsCavernMode2();
-    public static final GameMap ILLUSION_RIFT_EVENT_3 = new AcolyteArchives();
-    public static final GameMap ILLUSION_RIFT_EVENT_4 = new SpidersBurrow();
-    public static final GameMap ILLUSION_RIFT_EVENT_5 = new TheBorderlineOfIllusion();
-    public static final GameMap ILLUSION_VALLEY = new IllusionValleyHard();
-    public static final GameMap ILLUSION_VALLEY2 = new IllusionBasin();
+    public static final GameMap ILLUSION_RIFT = new IllusionRift(); // TODO
+    public static final GameMap ILLUSION_RIFT_EVENT_1 = new CombatantsCavernMode1(); // TODO
+    public static final GameMap ILLUSION_RIFT_EVENT_2 = new CombatantsCavernMode2(); // TODO
+    public static final GameMap ILLUSION_RIFT_EVENT_3 = new AcolyteArchives(); // TODO
+    public static final GameMap ILLUSION_RIFT_EVENT_4 = new SpidersBurrow(); // TODO
+    public static final GameMap ILLUSION_RIFT_EVENT_5 = new TheBorderlineOfIllusion(); // TODO
+    public static final GameMap ILLUSION_VALLEY = new IllusionValleyHard(); // TODO
+    public static final GameMap ILLUSION_VALLEY2 = new IllusionBasin(); // TODO
     public static final GameMap MAIN_LOBBY = new MainLobby();
-    public static final GameMap MAIN_LOBBY_WHACK_A_MOLE = new MainLobby2();
+    public static final GameMap MAIN_LOBBY_WHACK_A_MOLE = new MainLobby2(); // TODO
     public static final GameMap NEOLITHIC = new Neolithic();
-    public static final GameMap PAYLOAD = new Payload();
-    public static final GameMap PAYLOAD2 = new Payload2();
+    public static final GameMap PAYLOAD = new Payload(); // TODO
+    public static final GameMap PAYLOAD2 = new Payload2(); // TODO
     public static final GameMap PHANTOM = new Phantom();
     public static final GameMap RIFT = new TheRift();
     public static final GameMap RIFT_2 = new TheRift2();
@@ -53,24 +53,24 @@ public abstract class GameMap {
     public static final GameMap RIFT_4 = new TheRift4();
     public static final GameMap RUINS = new Ruins();
     public static final GameMap SCORCHED = new Scorched();
-    public static final GameMap SIEGE = new Siege();
-    public static final GameMap STORM_WIND = new StormWind();
+    public static final GameMap SIEGE = new Siege(); // TODO, I have OG Siege for TDM
+    public static final GameMap STORM_WIND = new StormWind(); // TODO, I only have 2 because 1 is completely missing
     public static final GameMap STORM_WIND_2 = new StormWind2();
     public static final GameMap SUN_AND_MOON = new SunAndMoon();
     public static final GameMap SUN_AND_MOON_2 = new SunAndMoon2();
-    public static final GameMap TARTARUS = new Tartarus();
-    public static final GameMap RAID_ONE = new RaidOne();
-    public static final GameMap DUAL_DESCENT = new DualDescent();
+    public static final GameMap TARTARUS = new Tartarus(); // TODO
+    public static final GameMap RAID_ONE = new RaidOne(); // TODO
+    public static final GameMap DUAL_DESCENT = new DualDescent(); // TODO
     public static final GameMap TUTORIAL_MAP = new Tutorial();
     public static final GameMap VALLEY = new Valley();
     public static final GameMap PVE_DEBUG = new PvePractice();
     public static final GameMap WARSONG = new Warsong();
-    public static final GameMap TD_TEST = new TowerDefenseTest();
+    public static final GameMap TD_TEST = new TowerDefenseTest(); // TODO
     public static final GameMap OPEX_ANOMALY = new OpexAnomaly();
-    public static final GameMap PLAINS_OF_DUNESTAR = new PlainsOfDunestar();
+    public static final GameMap PLAINS_OF_DUNESTAR = new PlainsOfDunestar(); // TODO
     public static final GameMap WHAT_ONCE_WAS = new WhatOnceWas();
-    public static final GameMap ENDLESS_PARADOX = new EndlessParadox();
-    public static final GameMap DARK_DESCENT = new DarkDescentMap();
+    public static final GameMap ENDLESS_PARADOX = new EndlessParadox(); // TODO
+    public static final GameMap DARK_DESCENT = new DarkDescentMap(); // TODO
     public static final GameMap CHRISTMAS_ADVENT = new ChristmasAdvent();
 
 

@@ -342,11 +342,11 @@
         "speed": 0,
         "knockbackResistance": 0,
         "abilities": [
-          "POISONOUS_HEX",
-          "SOULFIRE_BEAM",
-          "ENERGY_SEER_CONJURER",
-          "CONTAGIOUS_FACADE",
-          "ASTRAL_PLAGUE"
+          "EARTHEN_SPIKE",
+          "SEISMIC_WAVE_BERSERKER",
+          "WINDFURY_WEAPON",
+          "ORBS_OF_LIFE",
+          "LIGHTNING_ROD"
         ]
       },
       "illusioner": {
@@ -360,9 +360,9 @@
         "speed": 0,
         "knockbackResistance": 0,
         "abilities": [
-          "FORTIFYING_HEX",
+          "EARTHEN_SPIKE",
           "GUARDIAN_BEAM",
-          "ENERGY_SEER_SENTINEL",
+          "LIGHT_INFUSION_PROTECTOR",
           "MYSTICAL_BARRIER",
           "SANCTUARY"
         ]
@@ -378,11 +378,11 @@
         "speed": 0,
         "knockbackResistance": 0,
         "abilities": [
-          "MERCIFUL_HEX",
-          "RAY_OF_LIGHT",
-          "ENERGY_SEER_LUMINARY",
-          "SANCTIFIED_BEACON",
-          "DIVINE_BLESSING"
+          "EARTHEN_SPIKE",
+          "WATER_BREATH",
+          "EARTHLIVING_WEAPON",
+          "ARCANE_SHIELD_CRYOMANCER",
+          "HEALING_RAIN"
         ]
       }
     },
