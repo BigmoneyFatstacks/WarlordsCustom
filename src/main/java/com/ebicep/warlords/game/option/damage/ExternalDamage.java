@@ -4,12 +4,14 @@ import com.ebicep.warlords.Warlords;
 import com.ebicep.warlords.game.Game;
 import com.ebicep.warlords.game.option.Option;
 import com.ebicep.warlords.player.ingame.WarlordsEntity;
+import com.ebicep.warlords.simulacra.Simulacrum;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageEvent;
 
 import javax.annotation.Nonnull;
 
+// logging fall damage for simulacra
 public abstract class ExternalDamage implements Option {
 
     @Override
@@ -22,6 +24,15 @@ public abstract class ExternalDamage implements Option {
                     return;
                 }
                 WarlordsEntity warlordsEntity = Warlords.getPlayer(e.getEntity());
+                if (warlordsEntity instanceof Simulacrum) {
+                    Warlords.getInstance().getLogger().info(
+                            "[Simulacrum Fall Debug] cause=" + e.getCause()
+                                    + ", damage=" + e.getDamage()
+                                    + ", cancelled=" + e.isCancelled()
+                                    + ", fallDistance=" + e.getEntity().getFallDistance()
+                                    + ", entity=" + e.getEntity().getType()
+                    );
+                }
                 if (warlordsEntity == null) {
                     return;
                 }

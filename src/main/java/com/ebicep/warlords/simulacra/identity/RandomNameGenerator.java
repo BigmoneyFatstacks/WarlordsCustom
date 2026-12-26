@@ -5,6 +5,7 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.Supplier;
 
 public class RandomNameGenerator {
 
@@ -12,7 +13,7 @@ public class RandomNameGenerator {
     private static final Set<String> ACTIVE_NAMES = ConcurrentHashMap.newKeySet();
 
     private static final List<String> TITLE = List.of(
-            "the", "mr", "mister", "keiser", "lil", "yn", "yng", "young", "sir");
+            "the", "mr", "mister", "keiser", "lil", "yn", "yng", "young", "sir", "soft");
 
     private static final String[] SYLLABLES = {
             "an", "ar", "ash", "ble", "cai", "com", "da",
@@ -25,7 +26,20 @@ public class RandomNameGenerator {
             "ding", "king", "ing", "ong", "ung", "sung",
             "lang", "gane", "gand", "rend", "rick", "lick",
             "lesque", "usque", "ruse", "ore", "th", "y", "enza",
-            "ance", "ence", "gill", "kin", "bane", "void", "zoid", "zorg"
+            "ance", "ence", "gill", "kin", "bane", "void", "zoid", "zorg",
+
+            "amp","emp","imp","ump","hop","hap","haz","ham","hal","hav",
+            "har","hel","hell","stal","stall","still","spell","spill","skel","skull",
+            "skill","sol","soc","sock","sal","strad","sac","sack","go","gor","gol","gal",
+            "gil","gel","gen","gan","gem","maul","mul","mull","muck","mal","mac","mack",
+            "macc", "mel","mill","mock","mist","mast","mesh","mash","lash","les","lick","lock",
+            "luck","cent","can","con","com","col","coll","cull","clang","clam","clum",
+            "crum","crumb","crom","bull","bill","bell","ball","bal","bel","den","dang",
+            "ding","dink","dong","don","tink","twink","twing","twig","twang","tang","leg",
+            "rap", "cag","keg","kregg","stock","flock","plink","plac","slack","slick","sling",
+            "slouch","clang","ram","nig","skank","rev","dol","ver","wrap","warp","lor","mor",
+            "fer","for","vor","lex","rex","nex","max","lax","bux","buck","flax","prat","prot",
+            "brat","strat","strum","scrum","scram","strom",
     };
 
     private static final List<String> GLUP_SHITTO = List.of(
@@ -44,7 +58,7 @@ public class RandomNameGenerator {
     );
 
     private static final List<String> CIRCUMFIXES = List.of(
-            "x", "Xx", "xX", "xXx", "_", "__"
+            "x", "xX", "Xx", "xXx", "_", "__"
     );
 
     private static final List<String> POSTDECORATORS = List.of(
@@ -52,7 +66,7 @@ public class RandomNameGenerator {
     );
 
     private static final List<String> PREDECORATORS = List.of(
-            "_", "__", "x", "xX", "Xx", "xXx", "I_", "l_", "o", "o_", "s", "z"
+            "_", "x", "I_", "l_", "o", "o_", "s", "z","__"
     );
 
     private static final List<String> PREFIXES = List.of(
@@ -71,10 +85,14 @@ public class RandomNameGenerator {
     );
 
     private static final List<String> CLIPPED_SUFFIXES = List.of(
-            "ble", "al", "sque", "quent", "an", "ful", "less",
-            "r", "nt", "like", "lly", "lesque", "us", "tent", "lent",
-            "nce", "zza", "sca", "th", "kin", "tch", "ch", "dge", "rous", "tonic",
-            "dacious", "farious", "rrant", "llient", "um", "ctic", "cal"
+            "ble","al","sque","quent","an","ful","less",
+            "r","nt","like", "lly", "lesque", "us", "tent","lent",
+            "nce","zza","sca","th","kin","tch","ch","dge","rous","tonic",
+            "dacious","farious","rrant","llient","um","ctic","cal"
+    );
+
+    private static final List<String> CLIPPED_NOMINAL_SUFFIXES = List.of(
+            "diction","rection","lection","section","ratio","fixion","xion"
     );
 
     private static final List<String> BINDINGS = List.of(
@@ -82,18 +100,30 @@ public class RandomNameGenerator {
     );
 
     private static final List<String> ROOTS = List.of(
-            "hal","skel","har","go","gor","gol","gal","maul","sol","soc","mocu",
-            "cent","den","leg","rap","cag","keg","kregg","stock","flock","plink","plac","slack",
-            "slick","sling","slouch","clang"
+            "amp","emp","imp","ump","hop","hap","haz","ham","hal","hav",
+            "har","hel","hell","stal","stall","still","spell","spill","skel","skull",
+            "skill","sol","soc","sock","sal","strad","sac","sack","go","gor","gol","gal",
+            "gil","gel","gen","gan","gem","maul","mul","mull","muck","mal","mac","mack",
+            "macc", "mel","mill","mock","mist","mast","mesh","mash","lash","les","lick","lock",
+            "luck","cent","can","con","com","col","coll","cull","clang","clam","clum",
+            "crum","crumb","crom","bull","bill","bell","ball","bal","bel","den","dang",
+            "ding","dink","dong","don","tink","twink","twing","twig","twang","tang","leg",
+            "rap", "cag","keg","kregg","stock","flock","plink","plac","slack","slick","sling",
+            "slouch","clang","ram","nig","skank","rev","dol","ver","wrap","warp","lor","mor",
+            "fer","for","vor","lex","rex","nex","max","lax","bux","buck","flax","prat","prot",
+            "brat","strat","strum","scrum","scram","strom",
+
+            "mael","jail","hail","sail","bail","pail","cunt","tard","sop"
     );
 
     private static final List<String> EPITHET = List.of(
-            "sleepy", "angry", "happy", "tiny", "mega",
-            "super", "cool", "little", "lil", "big", "smelly",
+            "sleepy","angry","happy","tiny","mega",
+            "super","cool","little","lil","big","smelly",
             "swift", "dark", "mysterious", "fuzzy", "lazy", "wild",
             "epic", "lonely", "lone", "toxic", "mute", "daft", "golden",
             "diamond", "jolly", "humble", "real","cold","silent","bloody","cursed",
-            "fallen","rogue"
+            "fallen","rogue","tired","horny","dumb","soft","banana","mango","strawberry",
+            "kiwi"
     );
 
     private static final List<String> SHONEN_BUZZWORDS = List.of(
@@ -143,7 +173,8 @@ public class RandomNameGenerator {
     );
 
     private static final List<String> BRAINROT_SUFFIXES = List.of(
-            "master","maxxer","lord","go","er","farmer","enjoyer","lover","crusher"
+            "master","maxxer","lord","go","er","farmer","enjoyer","lover",
+            "crusher", "destroyer"
     );
 
     private static final List<String> YTSLOP_PREFIXES = List.of(
@@ -159,7 +190,11 @@ public class RandomNameGenerator {
     );
 
     private static final List<String> YTSLOP_SUFFIX = List.of(
-            "yt", "hd"
+            "yt", "hd", "xd"
+    );
+
+    private static final List<String> SOFTSLOP = List.of(
+            "uwu", "owo", "rawr", "qwq", "dxd","twt","t_t","q_q","awa"
     );
 
     private static final List<String> PVP_SWEAT_PREFIX = List.of(
@@ -168,6 +203,10 @@ public class RandomNameGenerator {
 
     private static final List<String> PVP_SWEAT_SUFFIX = List.of(
             "pvp", "mc", "sw", "bw", "v2"
+    );
+
+    private static final List<String> LINKER_ARTICLES = List.of(
+            "the","el","al","ze","de","da","za"
     );
 
     private static <T> T pick(List<T> values) {
@@ -196,36 +235,132 @@ public class RandomNameGenerator {
                 + value.substring(1);
     }
 
+    private static String dupeChar (String value, int pos){
+        if (value.isEmpty() || pos<0 || pos >= value.length()) {
+            return value;
+        }
+
+        return value.substring(0, pos+1)
+                + value.charAt(pos)
+                + value.substring(pos + 1);
+    }
+
+    private static String leet(String value) {
+        StringBuilder result = new StringBuilder(value.length());
+
+        for (char c : value.toCharArray()) {
+            char replacement = switch (Character.toLowerCase(c)) {
+                case 'o' -> '0';
+                case 'e' -> '3';
+
+                case 'a' -> '4';
+                case 'i' -> '1';
+                case 's' -> '5';
+                case 't' -> '7';
+
+                case 'b' -> '8';
+                case 'g' -> '9';
+                default -> c;
+            };
+
+            if(RANDOM.nextBoolean()){
+                result.append(replacement != Character.toLowerCase(c)
+                        && RANDOM.nextDouble() < 0.65 ? replacement : c
+                );
+            }
+        }
+
+        return result.toString();
+    }
+
+    private static String randomCapitalisation(String value) {
+        StringBuilder result = new StringBuilder();
+
+        for (char c : value.toCharArray()) {
+            result.append(RANDOM.nextDouble() < 0.7
+                    ? Character.toUpperCase(c)
+                    : Character.toLowerCase(c)
+            );
+        }
+
+        return result.toString();
+    }
+
+    private static String sertNum(String value) {
+        int pos = RANDOM.nextInt(value.length() + 1);
+        int number = RANDOM.nextInt(10);
+
+        return value.substring(0, pos) + number + value.substring(pos);
+    }
+
+    private static String decorate(String value) {
+        return switch (RANDOM.nextInt(6)) {
+            case 0 -> pick(PREDECORATORS) + value;
+            case 1 -> value + pick(POSTDECORATORS);
+            case 2 -> circumdecorate(value);
+            case 3 -> sertNum(value);
+            default -> value;
+        };
+    }
+
+    private static String circumdecorate(String value) {
+        String decorator = pick(CIRCUMFIXES);
+        String predec;
+        String postdec;
+        switch (decorator) {
+            case "x" -> {
+                predec = RANDOM.nextBoolean() ? "x" : "X";
+                postdec = predec;
+                return predec + value + postdec;
+            }
+            case "Xx" -> {
+                predec = "Xx_";
+                postdec = "_xX";
+                return predec + value + postdec;
+            }
+            case "xX" -> {
+                predec = "xX_";
+                postdec = "_Xx";
+                return predec + value + postdec;
+            }
+            case "xXx" -> {
+                return decorator+"_"+value+"_"+decorator;
+            }
+            default -> {
+                return decorator + value + decorator;
+            }
+        }
+    }
+
+    // decorate roll
+    private static String dr(Supplier<String> generator){
+        return RANDOM.nextBoolean() ? generator.get() : decorate(generator.get());
+    }
+
+    // random underscore roll, 50-50
+    private static String ur(){
+        return RANDOM.nextBoolean() ? "_":"";
+    }
+
     private static String generate() {
-        return switch (RANDOM.nextInt(17)) {
-            case 0 -> randomSyllableName();
-            case 1 -> pick(WORDS) + pick(WORDS);
-            case 2 -> pick(ROOTS) + pick(SUFFIXES);
-            case 3 -> pick(PREDECORATORS) + "_" + pick(WORDS);
-            case 4 -> pick(WORDS) + RANDOM.nextInt(10, 1000);
-            case 5 -> pick(CIRCUMFIXES) + "_" + pick(WORDS) + "_" + pick(CIRCUMFIXES);
-            case 6 -> pick(WORDS) + pick(WORDS)
-                    + (RANDOM.nextBoolean() ? "_" : "")
-                    + RANDOM.nextInt(10, 1000);
-            case 7 -> pick(PREDECORATORS) + pick(WORDS);
-
-            case 8 -> pick(WORDS).toLowerCase(Locale.ROOT)
-                    + (RANDOM.nextBoolean() ? "_" : "")
-                    + RANDOM.nextInt(10, 100);
-
-            case 9 -> randomSyllableName()
-                    + (RANDOM.nextBoolean() ? "yy" : "zz");
-
-            case 10 -> (RANDOM.nextBoolean() ? pick(TITLE) : "")
+        return switch (RANDOM.nextInt(14)) {
+            case 0 -> dr(RandomNameGenerator::randomSyllableName);
+            case 1 -> dr(()-> leet(pick(WORDS)) + ur() + leet(pick(WORDS)));
+            case 2 -> dr(()-> leet(pick(ROOTS) + pick(SUFFIXES)));
+            case 3 -> dr(()-> leet(sertNum(pick(WORDS))));
+            case 4 -> dr(()-> leet(randomSyllableName() + pick(WORDS)));
+            case 5 -> dr(()-> leet(pick(ROOTS) + pick(SYLLABLES)));
+            case 6 -> dr(()-> leet(randomSyllableName() + (RANDOM.nextBoolean() ? "yy" : "zz")));
+            case 7 -> dr(()-> leet((RANDOM.nextBoolean() ? pick(TITLE) : "")
                     + (RANDOM.nextBoolean() ? pick(QUANTIFIER) : "")
                     + randomSyllableName()
-                    + (RANDOM.nextBoolean() ? pick(SUFFIXES) : "");
-            case 11 -> pick(BRAINROT)+pick(BRAINROT_SUFFIXES);
-            case 12 -> pick(TITLE)+pick(EPITHET)+pick(NAMES);
-            case 13 -> pick(PREFIXES)+pick(ROOTS)+pick(BINDINGS)+pick(CLIPPED_SUFFIXES);
-            case 14 -> (RANDOM.nextBoolean() ? pick(AGGRANDISING) : "") + pick(GLUP_SHITTO);
-            case 15 -> (RANDOM.nextBoolean() ? pick(AGGRANDISING) : pick(TITLE)) + pick(NAMES) + POSTDECORATORS;
-            default -> pick(WORDS) + "_";
+                    + (RANDOM.nextBoolean() ? pick(SUFFIXES) : "")));
+            case 8 -> dr(()-> leet(pick(BRAINROT))+leet(pick(BRAINROT_SUFFIXES)));
+            case 9 -> dr(()-> pick(TITLE)+leet(pick(EPITHET))+leet(pick(NAMES)));
+            case 10 -> dr(()-> pick(PREFIXES)+pick(ROOTS)+pick(BINDINGS)+pick(CLIPPED_SUFFIXES));
+            case 11 -> dr(()-> (RANDOM.nextBoolean() ? pick(AGGRANDISING) : "") + ur() + pick(GLUP_SHITTO));
+            case 12 -> dr(()-> (RANDOM.nextBoolean() ? pick(AGGRANDISING) : pick(TITLE)) + ur() + pick(NAMES) + pick(POSTDECORATORS));
+            default -> dr(()-> (pick(SYLLABLES)+pick(SYLLABLES)+(RANDOM.nextBoolean() ? "" : pick(SYLLABLES))+(RANDOM.nextBoolean() ? "" : pick(SUFFIXES))));
         };
     }
 
@@ -237,7 +372,7 @@ public class RandomNameGenerator {
                 name = name.substring(0, 16);
             }
 
-            if (name.matches("[a-zA-Z0-9_]{1,16}")
+            if (name.matches("[a-zA-Z0-9_]{3,16}")
                     && ACTIVE_NAMES.add(name.toLowerCase(Locale.ROOT))) {
                 return name;
             }

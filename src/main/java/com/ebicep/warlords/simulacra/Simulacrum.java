@@ -44,6 +44,7 @@ public class Simulacrum extends WarlordsNPC {
     public static Simulacrum spawn(Game game, Team team, Location location, Specializations specialization) {
         String name = RandomNameGenerator.generateUnique();
         NPC npc = NPCManager.NPC_REGISTRY.createNPC(EntityType.PLAYER, name);
+        npc.setProtected(false);
         npc.data().set(NPC.Metadata.COLLIDABLE, false);
         npc.data().set(NPC.Metadata.NAMEPLATE_VISIBLE, false);
         npc.data().set(NPC.Metadata.KEEP_CHUNK_LOADED, true);
@@ -164,6 +165,23 @@ public class Simulacrum extends WarlordsNPC {
                 Equipment.EquipmentSlot.HAND,
                 selectedWeapon.getItem().clone()
         );
+    }
+
+    public void useAbility(int slot) {
+        if (!(getEntity() instanceof Player player)) {return;}
+
+        syncEnergy();
+        getSpec().onRightClick(this, player, slot, false);
+        syncEnergy();
+    }
+
+    public void syncEnergy() {
+        // if entity not player
+        if (!(getEntity() instanceof Player player)) {
+            return;
+        }
+
+        player.setLevel((int) getCurrentEnergy());
     }
 
 }
