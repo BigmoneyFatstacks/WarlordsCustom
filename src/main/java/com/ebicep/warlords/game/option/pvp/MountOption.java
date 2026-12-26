@@ -18,6 +18,7 @@ import com.ebicep.warlords.game.option.Option;
 import com.ebicep.warlords.player.ingame.WarlordsEntity;
 import com.ebicep.warlords.player.ingame.WarlordsPlayer;
 import com.ebicep.warlords.player.ingame.instances.InstanceFlags;
+import com.ebicep.warlords.simulacra.Simulacrum;
 import com.ebicep.warlords.util.bukkit.ItemBuilder;
 import com.ebicep.warlords.util.bukkit.LocationUtils;
 import com.ebicep.warlords.util.warlords.GameRunnable;
@@ -134,7 +135,7 @@ public class MountOption implements Option, Listener {
 
     @Override
     public void onWarlordsEntityCreated(@Nonnull WarlordsEntity player) {
-        if (player instanceof WarlordsPlayer) {
+        if (player instanceof WarlordsPlayer || player instanceof Simulacrum) {
             getMountForPlayer(player);
         }
     }
@@ -205,7 +206,7 @@ public class MountOption implements Option, Listener {
 
     @Nullable
     public static WarlordsMount activateMountForPlayer(WarlordsEntity warlordsEntity, boolean checkCooldown) {
-        if (!(warlordsEntity instanceof WarlordsPlayer)) {
+        if (!(warlordsEntity instanceof WarlordsPlayer || warlordsEntity instanceof Simulacrum)) {
             return null;
         }
         if (!(warlordsEntity.getEntity() instanceof Player player)) {
@@ -300,6 +301,42 @@ public class MountOption implements Option, Listener {
         public void spawn(Player player) {
             this.currentHealth = health.getCalculatedValue();
             UUID uuid = player.getUniqueId();
+
+            if (Warlords.getPlayer(player) instanceof Simulacrum) {
+                MountType type = MountType.BROWN;
+                MountArmor armor = null;
+
+                net.minecraft.world.entity.Mob customMount = type.create(player.getLocation());
+                this.mount = (LivingEntity) customMount.getBukkitEntity();
+                mount.getAttribute(Attribute.MAX_HEALTH).setBaseValue(health.getCalculatedValue() == 0 ? 0 : 40);
+                mount.getAttribute(Attribute.MOVEMENT_SPEED).setBaseValue(MountEntitySetup.MOVEMENT_SPEED);
+                setBase(mount, Attribute.SCALE, type.getScale());
+                setBase(mount, Attribute.STEP_HEIGHT, 1.0);
+                if (mount instanceof AbstractHorse horse) {
+                    horse.setTamed(true);
+                    horse.setOwner(player);
+                    horse.setJumpStrength(0);
+                    if (type.isHorse()) {
+                        horse.getInventory().setSaddle(new ItemStack(Material.SADDLE));
+                        if (armor != null) {
+                            horse.getEquipment().setItem(EquipmentSlot.BODY, armor.createItem());
+                        }
+                        if (horse instanceof Horse colored && type.getColor() != null) {
+                            colored.setColor(type.getColor());
+                            colored.setStyle(Horse.Style.NONE);
+                        }
+                    }
+                } else if (mount instanceof Pig) {
+                    mount.getEquipment().setItem(EquipmentSlot.SADDLE, new ItemStack(Material.SADDLE));
+                }
+                if (mount instanceof Ageable ageable) {
+                    ageable.setAdult();
+                }
+                markMount(mount);
+
+                ((CraftWorld) player.getWorld()).getHandle().addFreshEntity(customMount, CreatureSpawnEvent.SpawnReason.CUSTOM);
+                mount.addPassenger(player);
+            } else
             if (MountCommand.PLAYER_MOUNT_TYPE.containsKey(uuid)) {
                 EntityType entityType = MountCommand.PLAYER_MOUNT_TYPE.get(uuid);
                 this.npc = NPCManager.NPC_REGISTRY.createNPC(entityType, "MOUNT");
@@ -332,6 +369,7 @@ public class MountOption implements Option, Listener {
                 DatabasePlayer databasePlayer = DatabaseManager.getPlayer(player);
                 boolean hasSupporter = Permissions.isSupporter(player);
                 MountProfile mounts = databasePlayer.getMounts();
+
                 if (mounts.applySupporterDefaults(hasSupporter)) {
                     DatabaseManager.queueUpdatePlayerAsync(databasePlayer);
                 }

@@ -125,6 +125,8 @@ dependencies {
 
     implementation("fr.skytasul:guardianbeam:2.4.6")
 
+    implementation(files("libs/warlords-bots.jar"))
+
     testImplementation("io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT")
     testImplementation("org.junit.jupiter:junit-jupiter:5.11.4")
     testImplementation("org.junit.platform:junit-platform-launcher:1.11.4")

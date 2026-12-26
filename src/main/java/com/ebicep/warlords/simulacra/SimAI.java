@@ -26,7 +26,7 @@ public class SimAI extends GameRunnable {
         if(bot.getEntity()==null || !bot.getEntity().isValid()){cancel(); return;}
         if(!bot.isAlive()){bot.getNpc().getNavigator().cancelNavigation(); return;}
 
-        WarlordsEntity target = bot.getGame().getPlayers().keySet().stream()
+        /* WarlordsEntity target = bot.getGame().getPlayers().keySet().stream()
                 .filter(uuid -> !uuid.equals(bot.getUuid()))
                 .map(Warlords::getPlayer)
                 .filter(entity -> entity != null && entity.isAlive() && entity.getTeam() != null && entity.getTeam() != bot.getTeam())
@@ -42,7 +42,7 @@ public class SimAI extends GameRunnable {
         Entity targetEntity = target.getEntity();
         if (targetEntity != null && targetEntity.isValid()) {
             bot.getNpc().getNavigator().setTarget(targetEntity, true);
-        }
+        } */
     }
 
     //Abilities

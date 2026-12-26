@@ -5,13 +5,11 @@ import com.ebicep.warlords.Warlords;
 import com.ebicep.warlords.game.Game;
 import com.ebicep.warlords.game.Team;
 import com.ebicep.warlords.player.general.*;
-import com.ebicep.warlords.player.ingame.WarlordsEntityFlag;
 import com.ebicep.warlords.player.ingame.WarlordsNPC;
-import com.ebicep.warlords.pve.mobs.CustomAttackStrategy;
+import com.ebicep.warlords.simulacra.game.SimulacraManager;
 import com.ebicep.warlords.simulacra.identity.RandomNameGenerator;
 import com.ebicep.warlords.simulacra.identity.SkinDB;
 import net.citizensnpcs.api.npc.NPC;
-import net.citizensnpcs.api.ai.NavigatorParameters;
 import net.citizensnpcs.api.trait.trait.Equipment;
 import net.citizensnpcs.trait.SkinTrait;
 import org.bukkit.Location;
@@ -21,7 +19,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.Arrays;
-import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
 public class Simulacrum extends WarlordsNPC {
@@ -29,7 +26,7 @@ public class Simulacrum extends WarlordsNPC {
     private final String generatedName;
 
     private Simulacrum(String name, NPC npc, Game game, Team team, Specializations specialization, AbstractPlayerClass playerClass) {
-        super(name, npc, game, team, playerClass.getMaxHealth(), 0.4f,
+        super(name, npc, game, team, playerClass.getMaxHealth(), 0.25f,
                 132, 179, 25, 200,
                 null, playerClass, null
         );
@@ -50,16 +47,6 @@ public class Simulacrum extends WarlordsNPC {
         npc.data().set(NPC.Metadata.KEEP_CHUNK_LOADED, true);
         npc.data().set(NPC.Metadata.RESET_PITCH_ON_TICK, true);
         npc.data().set(NPC.Metadata.REMOVE_FROM_TABLIST, false);
-        NavigatorParameters navigatorParameters = npc.getNavigator().getDefaultParameters();
-        navigatorParameters.attackStrategy(CustomAttackStrategy.ATTACK_STRATEGY);
-        navigatorParameters.attackRange(3)
-                .stuckAction(null)
-                .updatePathRate(6)
-                .distanceMargin(0.5)
-                .speedModifier(0.9f)
-                .range(100);
-        navigatorParameters.straightLineTargetingDistance(100);
-
         SkinDB.Skin skin = SkinDB.getRandomSkin();
         if(skin!=null){
             SkinTrait s = npc.getOrAddTrait(SkinTrait.class);
@@ -109,6 +96,7 @@ public class Simulacrum extends WarlordsNPC {
         if(!SimulacraManager.remove(this)){return;}
         game.getPlayers().remove(getUuid());
         Warlords.removePlayer(getUuid());
+        SimulacraManager.refresh(game);
         if(getEntity() instanceof Player player){
             SimulacraTabListener.forget(player.getUniqueId());
         }
