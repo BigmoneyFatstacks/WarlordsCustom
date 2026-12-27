@@ -335,6 +335,8 @@ public class EndState implements State, TimerDebugAble {
     @Override
     public void end() {
         game.removeAllPlayers();
+        SimulacraManager.removeAll(game);
+
     }
 
     @Override
@@ -766,8 +768,6 @@ public class EndState implements State, TimerDebugAble {
             }
 
             game.forEachEnabledOption(option -> option.sendEventStatsMessage(game, player));
-            // Remove simulacra if present
-            SimulacraManager.removeAll(game);
         }
         sendGlobalMessage(game, Component.empty(), false);
     }

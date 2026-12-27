@@ -245,6 +245,11 @@ public class FlagSpawnPointOption implements Option {
 
             private void onPotentialFlagInteract(PlayerEvent event) {
                 WarlordsEntity wp = Warlords.getPlayer(event.getPlayer());
+                // warlords sim integration: a fake player: Citizens gives his body another UUID than the one he is registered with
+                if (wp == null) {
+                    wp = Warlords.getPlayer((org.bukkit.entity.Entity) event.getPlayer());
+                }
+                // warlords sim integration
                 if (wp == null || wp.getGame() != game || !(wp.getEntity() instanceof LivingEntity livingEntity)) {
                     return;
                 }

@@ -11,6 +11,7 @@ import com.ebicep.warlords.player.ingame.WarlordsEntity;
 import com.ebicep.warlords.pve.mobs.CustomAttackStrategy;
 import com.ebicep.warlords.simulacra.Simulacrum;
 import com.ebicep.warlords.util.warlords.GameRunnable;
+import net.citizensnpcs.util.NMS;
 import net.citizensnpcs.util.PlayerAnimation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
@@ -46,6 +47,7 @@ public final class SimulacraGameAI extends GameRunnable implements Listener {
     private final Set<UUID> botUuids;
     private final Link link;
     private final Map<UUID, Integer> knockbackUntil = new HashMap<>();
+    private final Set<UUID> failed = new HashSet<>();
     private int tick;
     private boolean stopped;
 
@@ -98,8 +100,7 @@ public final class SimulacraGameAI extends GameRunnable implements Listener {
         }
 
         long seed = game.getGameId().getMostSignificantBits() ^ game.getGameId().getLeastSignificantBits();
-        // IMPORTANT: use a real spec for humans too. Link's current Sim constructor indexes every
-        // spec, so the documented -1 sentinel currently crashes during Link construction.
+        // -1 for a person on a spec the bots have no rules for: Link treats him as a plain fighter
         this.link = new Link(seed, redSpecs, blueSpecs);
 
         Bukkit.getPluginManager().registerEvents(this, Warlords.getInstance());
@@ -111,7 +112,7 @@ public final class SimulacraGameAI extends GameRunnable implements Listener {
         for (int i = 0; i < players.size(); i++) {
             String specialization = players.get(i).getSpecClass().name();
             int spec = Link.spec(specialization);
-            if (spec < 0) {
+            if (spec < 0 && players.get(i) instanceof Simulacrum) {   // a person may play it
                 throw new IllegalStateException("warlords-sim does not recognize specialization " + specialization);
             }
             result[i] = spec;
@@ -145,8 +146,13 @@ public final class SimulacraGameAI extends GameRunnable implements Listener {
                 continue;
             }
             bot.syncEnergy();
-            wl.Action action = link.act(entry.getKey());
-            apply(bot, action);
+            try {
+                apply(bot, link.act(entry.getKey()));
+            } catch (RuntimeException exception) { // one bot's error must not stop the others
+                if (failed.add(bot.getUuid())) {
+                    Warlords.getInstance().getLogger().log(java.util.logging.Level.SEVERE, "Simulacrum " + bot.getName() + " failed (shown once)", exception);
+                }
+            }
         }
     }
 
@@ -248,7 +254,10 @@ public final class SimulacraGameAI extends GameRunnable implements Listener {
         }
 
         Vector look = new Vector(action.dx, action.dy, action.dz);
-        if (action.target >= 0 && action.target < playersById.size()) {
+        // target only says whom an ability is meant for. He may run away from him at the same time, so he turns to him just for the click.
+        if (action.ability >= 0 && action.target >= 0 && action.target < playersById.size()
+                && (action.dy == 0 || playersById.get(action.target).getTeam() == bot.getTeam())) {
+            // dy is set when he has aimed a shot at an enemy himself
             WarlordsEntity target = playersById.get(action.target);
             if (target != bot && target.getEntity() != null && target.getEntity().isValid()) {
                 Location targetLocation = target.getLocation().add(0, target.getEntity() instanceof org.bukkit.entity.LivingEntity living ? living.getHeight() * 0.65 : 1, 0);
@@ -261,10 +270,22 @@ public final class SimulacraGameAI extends GameRunnable implements Listener {
         if (action.ability >= 0 && action.ability <= 4) {
             bot.useAbility(action.ability);
         }
-        if (action.melee && !action.whiff) {
+        //&& action.target >= 0 && action.target < playersById.size()
+        if (action.melee && action.whiff) {
+            //
+            PlayerAnimation.ARM_SWING.play(player);
+        } else if (action.melee) {
+            //attackTarget(bot, playersById.get(action.target));
             attackClosestEnemy(bot, player);
         }
         if (action.interact) {
+            // the game only counts a click on the flag he looks at: turn to it for the click, then back
+            Location before = player.getLocation();
+            FlagLocation flag = flagInReach(bot, player);
+            if (flag != null) {
+                face(player, flag.getLocation().toVector().add(new Vector(0, 1, 0)).subtract(player.getEyeLocation().toVector()));
+            }
+            //
             Bukkit.getPluginManager().callEvent(new PlayerInteractEvent(
                     player,
                     Action.LEFT_CLICK_AIR,
@@ -273,6 +294,7 @@ public final class SimulacraGameAI extends GameRunnable implements Listener {
                     BlockFace.SELF,
                     EquipmentSlot.HAND
             ));
+            player.setRotation(before.getYaw(), before.getPitch());
         }
         if (action.drop) {
             FlagHolder.dropFlagForPlayer(bot, true, true);
@@ -282,6 +304,28 @@ public final class SimulacraGameAI extends GameRunnable implements Listener {
         }
         // Mounting is intentionally not implemented in this first pass: Warlords' MountOption
         // currently grants mounts to WarlordsPlayer, not WarlordsNPC.
+    }
+
+    /** The nearest flag he can do something with: theirs on its stand or on the ground, his own only on the ground. */
+    private FlagLocation flagInReach(Simulacrum bot, Player player) {
+        FlagLocation best = null;
+        double bestDistance = 5 * 5;
+        for (FlagHolder holder : game.getMarkers(FlagHolder.class)) {
+            FlagLocation flag = holder.getFlag();
+            boolean own = holder.getTeam() == bot.getTeam();
+            if (!(flag instanceof GroundFlagLocation) && (own || !(flag instanceof SpawnFlagLocation))) {
+                continue;
+            }
+            if (flag.getLocation().getWorld() != player.getWorld()) {
+                continue;
+            }
+            double distance = flag.getLocation().distanceSquared(player.getEyeLocation());
+            if (distance < bestDistance) {
+                bestDistance = distance;
+                best = flag;
+            }
+        }
+        return best;
     }
 
     private void applyMovement(Simulacrum bot, Player player, wl.Action action, Vector look) {
@@ -356,7 +400,7 @@ public final class SimulacraGameAI extends GameRunnable implements Listener {
         if (target == null || !(target.getEntity() instanceof org.bukkit.entity.LivingEntity)) {
             return;
         }
-        Entity nmsTarget = (Entity) CustomAttackStrategy.getHandle(target.getEntity());
+        net.minecraft.world.entity.Entity nmsTarget = CustomAttackStrategy.getHandle(target.getEntity());
         if (!(nmsTarget instanceof LivingEntity livingTarget)) {
             return;
         }
@@ -388,5 +432,30 @@ public final class SimulacraGameAI extends GameRunnable implements Listener {
             // Not scheduled yet.
         }
         SimulacraManager.controllerStopped(game, this);
+    }
+
+    private void attackTarget(Simulacrum attacker, WarlordsEntity target) {
+        if (target == null || !target.isAlive()) {
+            return;
+        }
+
+        if (!(attacker.getEntity() instanceof org.bukkit.entity.LivingEntity attackerEntity)) {
+            return;
+        }
+
+        if (!(target.getEntity() instanceof org.bukkit.entity.LivingEntity targetEntity)) {
+            return;
+        }
+
+        if (!targetEntity.isValid()
+                || targetEntity.getWorld() != attackerEntity.getWorld()
+                || attackerEntity.getLocation().distanceSquared(
+                targetEntity.getLocation()
+        ) > 3.3 * 3.3
+                || !attackerEntity.hasLineOfSight(targetEntity)) {
+            return;
+        }
+
+        NMS.attack(attackerEntity, targetEntity);
     }
 }

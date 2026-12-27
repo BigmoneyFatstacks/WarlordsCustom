@@ -104,6 +104,14 @@ public class Simulacrum extends WarlordsNPC {
         cleanup();
     }
 
+    @Override
+    public void updateArmor() {
+        super.updateArmor();
+        if (npc != null && npc.isSpawned() && !hasFlag() && !getCooldownManager().hasCooldownFromName("Cloaked")) {
+            equipDefaultArmor(npc, getTeam(), getSpec());
+        }
+    }
+
     private static void equipDefaultArmor(NPC npc, Team team, AbstractPlayerClass playerClass) {
         if (!(npc.getEntity() instanceof Player npcPlayer)) {
             return;

@@ -198,6 +198,11 @@ public class FlagRenderer {
         renderedDisplays.clear();
         for (Player p : affectedPlayers) {
             WarlordsEntity wp = Warlords.getPlayer(p);
+            // warlords sim integration: // a fake player: Citizens gives his body another UUID than the one he is registered with
+            if (wp == null) {
+                wp = Warlords.getPlayer((org.bukkit.entity.Entity) p);
+            }
+            // warlords sim integration
             if (wp != null) {
                 wp.updateArmor();
             }
