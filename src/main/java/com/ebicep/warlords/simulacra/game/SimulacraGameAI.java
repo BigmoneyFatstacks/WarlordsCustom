@@ -6,15 +6,20 @@ import com.ebicep.warlords.events.player.ingame.WarlordsAddVelocityEvent;
 import com.ebicep.warlords.game.Game;
 import com.ebicep.warlords.game.Team;
 import com.ebicep.warlords.game.flags.*;
+import com.ebicep.warlords.game.option.Option;
 import com.ebicep.warlords.game.option.marker.FlagHolder;
+import com.ebicep.warlords.game.option.pvp.MountOption;
 import com.ebicep.warlords.player.ingame.WarlordsEntity;
 import com.ebicep.warlords.pve.mobs.CustomAttackStrategy;
 import com.ebicep.warlords.simulacra.Simulacrum;
+import com.ebicep.warlords.util.bukkit.LocationUtils;
 import com.ebicep.warlords.util.warlords.GameRunnable;
 import net.citizensnpcs.util.NMS;
 import net.citizensnpcs.util.PlayerAnimation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.phys.Vec3;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Entity;
@@ -48,6 +53,7 @@ public final class SimulacraGameAI extends GameRunnable implements Listener {
     private final Link link;
     private final Map<UUID, Integer> knockbackUntil = new HashMap<>();
     private final Set<UUID> failed = new HashSet<>();
+    private final Map<UUID, Vector> riding = new HashMap<>();   // how fast each bot's horse is going
     private int tick;
     private boolean stopped;
 
@@ -175,6 +181,12 @@ public final class SimulacraGameAI extends GameRunnable implements Listener {
     }
 
     private void writePlayers() {
+        MountOption mounts = null;
+        for (Option option : game.getOptions()) {
+            if (option instanceof MountOption mountOption) {
+                mounts = mountOption;
+            }
+        }
         for (int id = 0; id < playersById.size(); id++) {
             WarlordsEntity entity = playersById.get(id);
             Entity bukkitEntity = entity.getEntity();
@@ -198,6 +210,10 @@ public final class SimulacraGameAI extends GameRunnable implements Listener {
                     entity.getMaxEnergy(),
                     entity.onHorse()
             );
+
+            if (mounts != null && botsById.containsKey(id)) {
+                link.mountCooldown(id, mounts.getMountForPlayer(entity).getCurrentCooldown());
+            }
 
             List<AbstractAbility> abilities = entity.getSpec().getAbilities();
             for (int slot = 0; slot < 5; slot++) {
@@ -301,9 +317,38 @@ public final class SimulacraGameAI extends GameRunnable implements Listener {
         }
         if (action.dismount && player.isInsideVehicle()) {
             player.leaveVehicle();
+        } else if (action.mount && canMount(bot, player)) {
+            MountOption.activateMountForPlayer(bot, true);
         }
-        // Mounting is intentionally not implemented in this first pass: Warlords' MountOption
-        // currently grants mounts to WarlordsPlayer, not WarlordsNPC.
+    }
+
+    /** The same conditions as for a player who clicks with the mount item (MountOption). */
+    private static boolean canMount(Simulacrum bot, Player player) {
+        Location location = player.getLocation();
+        return !player.isInsideVehicle() && bot.getCarriedFlag() == null && LocationUtils.isMountableZone(location) &&
+                !LocationUtils.blocksInFrontOfLocation(location) && LocationUtils.getDistance(player, .25) < 2;
+    }
+
+    /** A horse is normally moved by its rider's own game. A fake player has none, so the server moves it: the same push and friction as in the simulator, and Minecraft's own collisions. */
+    private void ride(Simulacrum bot, Entity vehicle, wl.Action action) {
+        net.minecraft.world.entity.Entity horse = CustomAttackStrategy.getHandle(vehicle);
+        Vector speed = riding.computeIfAbsent(bot.getUuid(), k -> new Vector());
+        double length = Math.max(1, Math.hypot(action.mx, action.mz));
+        boolean onGround = horse.onGround();
+        double push = wl.Rules.HORSE * wl.Rules.INPUT * (onGround ? 1 : wl.Rules.HORSE_AIR) / length;
+        double x = speed.getX() + action.mx * push;
+        double z = speed.getZ() + action.mz * push;
+        double y = (onGround ? 0 : speed.getY()) - .08;   // always a little down, so that it notices the ground
+        Vec3 before = horse.position();
+        horse.resetFallDistance();   // no fall damage on a horse
+        horse.move(MoverType.SELF, new Vec3(x, y, z));
+        horse.resetFallDistance();
+        Vec3 moved = horse.position().subtract(before);   // less than wanted when something is in the way
+        double drag = onGround ? wl.Rules.GROUND : wl.Rules.AIR;
+        speed.setX(moved.x * drag).setZ(moved.z * drag).setY(horse.onGround() ? 0 : y * .98);
+        if (Math.hypot(action.mx, action.mz) > .1) {
+            vehicle.setRotation((float) Math.toDegrees(Math.atan2(-action.mx, action.mz)), 0);
+        }
     }
 
     /** The nearest flag he can do something with: theirs on its stand or on the ground, his own only on the ground. */
@@ -329,6 +374,12 @@ public final class SimulacraGameAI extends GameRunnable implements Listener {
     }
 
     private void applyMovement(Simulacrum bot, Player player, wl.Action action, Vector look) {
+        Entity vehicle = player.getVehicle();
+        if (MountOption.isMount(vehicle)) {
+            ride(bot, vehicle, action);
+            return;
+        }
+        riding.remove(bot.getUuid());
         if (tick < knockbackUntil.getOrDefault(bot.getUuid(), -1)) {
             return;
         }

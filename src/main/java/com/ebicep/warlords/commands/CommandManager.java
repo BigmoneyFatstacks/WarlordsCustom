@@ -745,7 +745,10 @@ public class CommandManager {
 
         manager.registerCommand(new AdventCalendarCommand());
 
+        // Sim stuff
         manager.registerCommand(new SpawnSimulacrumCommand());
+        manager.registerCommand(new SimFillCommand());
+        manager.registerCommand(new SimcompCommand());
     }
 
     @Nullable

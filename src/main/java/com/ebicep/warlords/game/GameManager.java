@@ -2,6 +2,7 @@ package com.ebicep.warlords.game;
 
 import com.ebicep.warlords.Warlords;
 import com.ebicep.warlords.game.state.PreLobbyState;
+import com.ebicep.warlords.simulacra.game.SimulacraManager;
 import com.ebicep.warlords.util.bukkit.LocationFactory;
 import com.ebicep.warlords.util.chat.ChatUtils;
 import com.ebicep.warlords.util.java.Pair;
@@ -670,8 +671,10 @@ public class GameManager implements AutoCloseable {
             this.game = game;
         }
 
+        // added sim cleanup
         public void forceEndGame() {
             if (game != null) {
+                SimulacraManager.removeAll(game);
                 game.close();
                 game = null;
             }

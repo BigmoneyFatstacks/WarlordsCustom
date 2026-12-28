@@ -1,5 +1,6 @@
 package com.ebicep.warlords.game.state;
 
+import com.ebicep.warlords.Warlords;
 import com.ebicep.warlords.commands.debugcommands.misc.GetPlayerLastAbilityStatsCommand;
 import com.ebicep.warlords.commands.miscellaneouscommands.StreamChaptersCommand;
 import com.ebicep.warlords.database.DatabaseManager;
@@ -33,6 +34,7 @@ import com.ebicep.warlords.pve.mobs.MobDrop;
 import com.ebicep.warlords.pve.weapons.AbstractWeapon;
 import com.ebicep.warlords.pve.weapons.WeaponsPvE;
 import com.ebicep.warlords.pve.weapons.weaponaddons.WeaponScore;
+import com.ebicep.warlords.simulacra.Simulacrum;
 import com.ebicep.warlords.simulacra.game.SimulacraManager;
 import com.ebicep.warlords.util.chat.ChatUtils;
 import com.ebicep.warlords.util.java.NumberFormat;
@@ -97,6 +99,11 @@ public class EndState implements State, TimerDebugAble {
         boolean teamBlueWins = winEvent != null && winEvent.getDeclaredWinner() == Team.BLUE;
         boolean teamRedWins = winEvent != null && winEvent.getDeclaredWinner() == Team.RED;
         List<WarlordsPlayer> players = game.warlordsPlayers().toList();
+        // allow simulacra to appear on leaderboards
+        List<WarlordsEntity> allPlayers = game.getPlayers().keySet().stream()
+                .map(Warlords::getPlayer)
+                .filter(Objects::nonNull)
+                .toList();
         if (players.isEmpty()) {
             return;
         }
@@ -160,13 +167,13 @@ public class EndState implements State, TimerDebugAble {
             case INTERCEPTION:
             case TEAM_DEATHMATCH:
             case SIEGE:
-                showTopDamage(players);
-                showTopHealing(players);
+                showTopDamage(allPlayers);
+                showTopHealing(allPlayers);
                 break;
             case CAPTURE_THE_FLAG:
-                showFlagCaptures(players);
-                showTopDamage(players);
-                showTopHealing(players);
+                showFlagCaptures(allPlayers);
+                showTopDamage(allPlayers);
+                showTopHealing(allPlayers);
                 break;
             default:
                 sendGlobalMessage(game, Component.empty(), false);
@@ -378,7 +385,7 @@ public class EndState implements State, TimerDebugAble {
         );
     }
 
-    private void showTopDamage(List<WarlordsPlayer> players) {
+    private void showTopDamage(List<WarlordsEntity> players) {
         sendGlobalMessage(game, Component.empty(), false);
         sendGlobalEventMessage(game,
                 Component.text("✚ TOP DAMAGE ✚", NamedTextColor.RED, TextDecoration.BOLD)
@@ -397,14 +404,17 @@ public class EndState implements State, TimerDebugAble {
         TextComponent.Builder leaderboardPlayersDamage = Component.empty().toBuilder();
         for (int i = 0; i < players.size() && i < 3; i++) {
             WarlordsEntity we = players.get(i);
-            int levelForSpec = ExperienceManager.getLevelForSpec(we.getUuid(), we.getSpecClass());
+            String level = we instanceof Simulacrum
+                    ? "Sim"
+                    : String.format("%02d", ExperienceManager.getLevelForSpec(we.getUuid(), we.getSpecClass()));
             leaderboardPlayersDamage.append(
                     Component.text(we.getName(), NamedTextColor.AQUA)
                              .append(Component.text(": ", NamedTextColor.GRAY))
                              .append(Component.text(NumberFormat.getSimplifiedNumber(we.getMinuteStats().total().getDamage()), NamedTextColor.GOLD))
                              .hoverEvent(HoverEvent.showText(
                                      Component.text("Lv", NamedTextColor.DARK_GRAY)
-                                              .append(Component.text((levelForSpec < 10 ? "0" : "") + levelForSpec + " ", NamedTextColor.GRAY))
+                                              //.append(Component.text((levelForSpec < 10 ? "0" : "") + levelForSpec + " ", NamedTextColor.GRAY))
+                                              .append(Component.text(we instanceof Simulacrum ? "Sim " : "Lv" + level + " ", NamedTextColor.DARK_GRAY))
                                               .append(Component.text(we.getSpec().getClassName(), NamedTextColor.GOLD))
                                               .append(Component.text(" (" + we.getSpec().getName() + ")", NamedTextColor.GREEN))
 
@@ -417,7 +427,7 @@ public class EndState implements State, TimerDebugAble {
         sendGlobalEventMessage(game, leaderboardPlayersDamage.build());
     }
 
-    private void showTopHealing(List<WarlordsPlayer> players) {
+    private void showTopHealing(List<WarlordsEntity> players) {
         sendGlobalMessage(game, Component.empty(), false);
         sendGlobalEventMessage(game,
                 Component.text("✚ TOP HEALING ✚", NamedTextColor.GREEN, TextDecoration.BOLD)
@@ -436,14 +446,17 @@ public class EndState implements State, TimerDebugAble {
         TextComponent.Builder leaderboardPlayersHealing = Component.empty().toBuilder();
         for (int i = 0; i < players.size() && i < 3; i++) {
             WarlordsEntity we = players.get(i);
-            int levelForSpec = ExperienceManager.getLevelForSpec(we.getUuid(), we.getSpecClass());
+            String level = we instanceof Simulacrum
+                    ? "Sim"
+                    : String.format("%02d", ExperienceManager.getLevelForSpec(we.getUuid(), we.getSpecClass()));
             leaderboardPlayersHealing.append(
                     Component.text(we.getName(), NamedTextColor.AQUA)
                              .append(Component.text(": ", NamedTextColor.GRAY))
                              .append(Component.text(NumberFormat.getSimplifiedNumber(we.getMinuteStats().total().getHealing()), NamedTextColor.GOLD))
                              .hoverEvent(HoverEvent.showText(
                                      Component.text("Lv", NamedTextColor.DARK_GRAY)
-                                              .append(Component.text((levelForSpec < 10 ? "0" : "") + levelForSpec + " ", NamedTextColor.GRAY))
+                                              //.append(Component.text((levelForSpec < 10 ? "0" : "") + levelForSpec + " ", NamedTextColor.GRAY))
+                                              .append(Component.text(we instanceof Simulacrum ? "Sim " : "Lv" + level + " ", NamedTextColor.DARK_GRAY))
                                               .append(Component.text(we.getSpec().getClassName(), NamedTextColor.GOLD))
                                               .append(Component.text(" (" + we.getSpec().getName() + ")", NamedTextColor.GREEN))
                              )));
@@ -458,7 +471,7 @@ public class EndState implements State, TimerDebugAble {
     /**
      * @param players player collection to give the capture message module to.
      */
-    private void showFlagCaptures(List<WarlordsPlayer> players) {
+    private void showFlagCaptures(List<WarlordsEntity> players) {
         sendGlobalMessage(game, Component.empty(), false);
         sendGlobalEventMessage(game,
                 Component.text("✚ MVP ✚", NamedTextColor.LIGHT_PURPLE, TextDecoration.BOLD)
@@ -480,7 +493,8 @@ public class EndState implements State, TimerDebugAble {
         players = players.stream()
                          .sorted(Comparator.comparing(WarlordsEntity::getTotalCapsAndReturnsWeighted).reversed())
                          .toList();
-        WarlordsPlayer topPlayer = players.get(0);
+        WarlordsEntity topPlayer = players.get(0);
+
         sendGlobalEventMessage(game,
                 Component.text(topPlayer.getName(), NamedTextColor.AQUA)
                          .hoverEvent(HoverEvent.showText(

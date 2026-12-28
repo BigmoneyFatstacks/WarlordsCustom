@@ -19,6 +19,8 @@ import java.util.stream.Collectors;
 
 public class SpawnpointOption extends MarkerOption {
 
+    private final Team team;
+
     public static final int BAD_TEAM_PENALTY = -10000;
 
     public static SpawnpointOption forTeam(Location location, Team team) {
@@ -26,7 +28,8 @@ public class SpawnpointOption extends MarkerOption {
                 location,
                 (p) -> p.getTeam() == team ? 0 : BAD_TEAM_PENALTY,
                 t -> t == team ? 0 : BAD_TEAM_PENALTY,
-                Arrays.asList(Component.text("Type: for-team"), Component.text("Team: " + team))
+                Arrays.asList(Component.text("Type: for-team"), Component.text("Team: " + team)),
+                team
         );
     }
 
@@ -89,31 +92,6 @@ public class SpawnpointOption extends MarkerOption {
         );
     }
 
-    public SpawnpointOption(Location location, ToDoubleFunction<WarlordsEntity> playerTeamCheck, ToDoubleFunction<Team> teamCheck, List<TextComponent> debugExtra) {
-        super(new SpawnLocationMarker() {
-                  @Override
-                  public double getPriority(WarlordsEntity player) {
-                      if (player == null) {
-                          return 0;
-                      }
-                      return playerTeamCheck.applyAsDouble(player);
-                  }
-
-                  @Override
-                  public double getPriorityTeam(Team team) {
-                      return teamCheck.applyAsDouble(team);
-                  }
-
-                  @Override
-                  public Location getLocation() {
-                      return location;
-                  }
-
-              },
-                DebugLocationMarker.create(Material.BLACK_BED, 0, SpawnpointOption.class, Component.text("Spawnpoint"), location, () -> debugExtra)
-        );
-    }
-
     public static class InterceptionSpawnPoint extends SpawnpointOption {
 
         private final Location location;
@@ -132,6 +110,55 @@ public class SpawnpointOption extends MarkerOption {
         public InterceptionPointOption getInterceptionPoint() {
             return interceptionPoint;
         }
+    }
+
+    public SpawnpointOption(
+            Location location,
+            ToDoubleFunction<WarlordsEntity> playerTeamCheck,
+            ToDoubleFunction<Team> teamCheck,
+            List<TextComponent> debugExtra
+    ) {
+        this(location, playerTeamCheck, teamCheck, debugExtra, null);
+    }
+
+    private SpawnpointOption(
+            Location location,
+            ToDoubleFunction<WarlordsEntity> playerTeamCheck,
+            ToDoubleFunction<Team> teamCheck,
+            List<TextComponent> debugExtra,
+            Team team
+    ) {
+        super(new SpawnLocationMarker() {
+                  @Override
+                  public double getPriority(WarlordsEntity player) {
+                      if (player == null) {
+                          return 0;
+                      }
+                      return playerTeamCheck.applyAsDouble(player);
+                  }
+
+                  @Override
+                  public double getPriorityTeam(Team team) {
+                      return teamCheck.applyAsDouble(team);
+                  }
+
+                  @Override
+                  public Location getLocation() {
+                      return location;
+                  }
+              },
+                DebugLocationMarker.create(Material.BLACK_BED, 0, SpawnpointOption.class,
+                        Component.text("Spawnpoint"), location, () -> debugExtra)
+        );
+        this.team = team;
+    }
+
+    public Team getTeam() {
+        return team;
+    }
+
+    public Location getLocation() {
+        return ((SpawnLocationMarker) markers[0]).getLocation();
     }
 
 }
