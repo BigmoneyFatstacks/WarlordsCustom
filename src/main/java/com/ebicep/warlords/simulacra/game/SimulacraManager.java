@@ -25,7 +25,7 @@ public final class SimulacraManager {
         Simulacrum bot = Simulacrum.spawn(game, team, location, specialization);
         game.addNPC(bot);
         BOTS.add(bot);
-        refresh(game);
+        //refresh(game); < commented out cause its dumb to do here since it rebuilds the network every single time. Now that I have /simcomp I can also just refresh once per batch/game
         return bot;
     }
 

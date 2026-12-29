@@ -227,7 +227,7 @@ public class MountOption implements Option, Listener {
                 if (!warlordsEntity.isDisableCooldowns()) {
                     warlordsMount.setCurrentCooldown(warlordsMount.getCooldown().getCalculatedValue());
                 }
-                warlordsMount.spawn(player);
+                warlordsMount.spawn(warlordsEntity);
                 return warlordsMount;
             }
         }
@@ -298,11 +298,12 @@ public class MountOption implements Option, Listener {
             }
         }
 
-        public void spawn(Player player) {
+        public void spawn(WarlordsEntity warlordsEntity) {
             this.currentHealth = health.getCalculatedValue();
+            Player player = (Player) warlordsEntity.getEntity();
             UUID uuid = player.getUniqueId();
 
-            if (Warlords.getPlayer(player) instanceof Simulacrum) {
+            if (warlordsEntity instanceof Simulacrum) {
                 MountType type = MountType.BROWN;
                 MountArmor armor = null;
 

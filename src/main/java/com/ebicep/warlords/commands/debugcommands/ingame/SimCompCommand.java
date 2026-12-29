@@ -1,4 +1,3 @@
-
 package com.ebicep.warlords.commands.debugcommands.ingame;
 
 import co.aikar.commands.BaseCommand;
@@ -23,7 +22,7 @@ import java.util.*;
 
 @CommandAlias("simcomp|compsim")
 @CommandPermission("warlords.game.spawnbot")
-public class SimcompCommand extends BaseCommand {
+public class SimCompCommand extends BaseCommand {
 
     private static final List<Specializations> ALLOWED_SPECS =
             Arrays.stream(Specializations.values())
@@ -150,7 +149,7 @@ public class SimcompCommand extends BaseCommand {
         ));
     }
 
-    private static List<Specializations> findComposition(
+    public static List<Specializations> findComposition(
             int size,
             Set<Specializations> requiredSpecs
     ) {

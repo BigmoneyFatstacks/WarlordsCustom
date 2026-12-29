@@ -96,6 +96,9 @@ public class SimFillCommand extends BaseCommand {
             SimulacraManager.spawn(game, Team.RED, redSpawn, randomSpecialization());
         }
 
+        // Again, removed from SimulacraManager.spawn(), so needed here after spawning's done
+        SimulacraManager.refresh(game);
+
         player.sendMessage(Component.text(
                 "Filled teams! Blue: " + targetPerTeam + " | Red: " + targetPerTeam, NamedTextColor.GREEN
         ));

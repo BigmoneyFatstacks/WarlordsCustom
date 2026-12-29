@@ -187,6 +187,16 @@ public enum GameAddon {
             null,
             "Gives random spec boosts to players if the game permits"
     ),
+    SIMULATION(
+            "Simulation",
+            null,
+            "Runs a simulated comp game "
+    ) {
+        @Override
+        public boolean canCreateGame(@Nonnull GameManager.GameHolder holder) {
+            return true;
+        }
+    },
 
     ;
 

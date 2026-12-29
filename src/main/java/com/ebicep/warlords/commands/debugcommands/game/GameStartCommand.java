@@ -31,6 +31,14 @@ import static com.ebicep.warlords.util.chat.ChatChannels.sendDebugMessage;
 
 public class GameStartCommand {
 
+    // New method for starting sim-only games
+    public static void startSimulacraGame(
+            int size,
+            Consumer<GameManager.QueueEntryBuilder> entryEditor
+    ) {
+        // Create a game without requiring a player.
+    }
+
     public static void startGamePvE(Player player, GameMode gameMode, Consumer<GameManager.QueueEntryBuilder> entryEditor) {
         startGame(player, false, entryEditor.andThen(queueEntryBuilder -> {
                     queueEntryBuilder

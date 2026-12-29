@@ -57,8 +57,13 @@ public class GameManager implements AutoCloseable {
             if (entry.getCategory() != null && !next.getMap().getGameModes().contains(entry.getCategory())) {
                 continue; // Skip if the user wants to join a game with a different category
             }
-            if (next.getGame() != null && (next.getGame().playersCount() == 0 || next.getGame().isClosed())) {
-                // If a game has 0 internalPlayers assigned, force end it
+            Game existingGame = next.getGame();
+            if (existingGame != null && (
+                    existingGame.isClosed()
+                            || (existingGame.playersCount() == 0
+                            && !existingGame.getAddons().contains(GameAddon.SIMULATION))
+            )) {
+                // If a game has 0 internalPlayers assigned, force end it (unless its a bot game)
                 next.forceEndGame(); // This mutates holder.game
             }
             Game game = next.getGame();

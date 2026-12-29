@@ -47,6 +47,7 @@ public class SpawnSimulacrumCommand extends BaseCommand {
         }
 
         SimulacraManager.spawn(game, team, player.getLocation(), specialisation);
+        SimulacraManager.refresh(game);
 
         player.sendMessage(Component.text("Spawned a " + specialisation + " on " + team + ".", NamedTextColor.GREEN));
     }

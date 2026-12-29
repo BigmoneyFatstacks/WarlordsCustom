@@ -21,6 +21,7 @@ import com.ebicep.warlords.pve.mobs.flags.Unswappable;
 import com.ebicep.warlords.pve.upgrades.AbilityTree;
 import com.ebicep.warlords.pve.upgrades.AbstractUpgradeBranch;
 import com.ebicep.warlords.pve.upgrades.rogue.assassin.SoulSwitchBranch;
+import com.ebicep.warlords.simulacra.Simulacrum;
 import com.ebicep.warlords.util.warlords.PlayerFilter;
 import com.ebicep.warlords.util.warlords.Utils;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
@@ -87,10 +88,29 @@ public class SoulSwitch extends AbstractAbility implements BlueAbilityIcon, HitB
                 wp.sendMessage(Component.text(" You cannot Soul Switch with a player holding the flag!", NamedTextColor.RED));
                 continue;
             }
-            if (swapTarget instanceof WarlordsNPC warlordsNPC) {
+            //original code
+            /**if (swapTarget instanceof WarlordsNPC warlordsNPC) {
                 AbstractMob mob = warlordsNPC.getMob();
                 if (mob instanceof Unswappable || mob.getDynamicFlags().contains(DynamicFlags.UNSWAPPABLE) || mob instanceof BossLike) {
                     wp.sendMessage(Component.text("You cannot Soul Switch with that mob!", NamedTextColor.RED));
+                    continue;
+                }
+            } **/
+            // code that should fix simulacra fucking killing the game if no players are in it to use soul link on
+            if (swapTarget instanceof WarlordsNPC warlordsNPC
+                    && !(warlordsNPC instanceof Simulacrum)) {
+
+                AbstractMob mob = warlordsNPC.getMob();
+
+                if (mob != null && (
+                        mob instanceof Unswappable
+                                || mob.getDynamicFlags().contains(DynamicFlags.UNSWAPPABLE)
+                                || mob instanceof BossLike
+                )) {
+                    wp.sendMessage(Component.text(
+                            "You cannot Soul Switch with that mob!",
+                            NamedTextColor.RED
+                    ));
                     continue;
                 }
             }

@@ -9,6 +9,7 @@ import com.ebicep.jda.queuesystem.QueueCommand;
 import com.ebicep.warlords.Warlords;
 import com.ebicep.warlords.commands.debugcommands.game.*;
 import com.ebicep.warlords.commands.debugcommands.ingame.*;
+import com.ebicep.warlords.commands.debugcommands.ingame.SimCompCommand;
 import com.ebicep.warlords.commands.debugcommands.misc.*;
 import com.ebicep.warlords.commands.miscellaneouscommands.*;
 import com.ebicep.warlords.database.DatabaseManager;
@@ -748,7 +749,8 @@ public class CommandManager {
         // Sim stuff
         manager.registerCommand(new SpawnSimulacrumCommand());
         manager.registerCommand(new SimFillCommand());
-        manager.registerCommand(new SimcompCommand());
+        manager.registerCommand(new SimCompCommand());
+        manager.registerCommand(new SImGameCommand());
     }
 
     @Nullable

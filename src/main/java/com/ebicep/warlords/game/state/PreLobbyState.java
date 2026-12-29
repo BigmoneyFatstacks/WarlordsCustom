@@ -163,9 +163,10 @@ public class PreLobbyState implements State, TimerDebugAble {
         return null;
     }
 
+    // Modified to allow bot-only games to start
     public boolean hasEnoughPlayers() {
-        int players = game.playersCount();
-        return players >= game.getMinPlayers();
+        return game.getAddons().contains(GameAddon.SIMULATION)
+                || game.playersCount() >= game.getMinPlayers();
     }
 
     public void giveLobbyScoreboard(boolean init, Player player) {
