@@ -10,9 +10,11 @@ import com.ebicep.warlords.game.option.pvp.AbilityChangeOption;
 import com.ebicep.warlords.game.option.pvp.ImposterModeOption;
 import com.ebicep.warlords.game.option.pvp.InterchangeModeOption;
 import com.ebicep.warlords.game.state.ClosedState;
+import com.ebicep.warlords.game.state.PlayingState;
 import com.ebicep.warlords.game.state.PreLobbyState;
 import com.ebicep.warlords.game.state.State;
 import com.ebicep.warlords.player.ingame.WarlordsEntity;
+import com.ebicep.warlords.simulacra.game.SimulacraManager;
 import com.ebicep.warlords.util.bukkit.ItemBuilder;
 import com.ebicep.warlords.util.warlords.modifiablevalues.FloatModifiable;
 import net.kyori.adventure.text.Component;
@@ -195,6 +197,17 @@ public enum GameAddon {
         @Override
         public boolean canCreateGame(@Nonnull GameManager.GameHolder holder) {
             return true;
+        }
+
+        @Override
+        public void stateHasChanged(
+                @Nonnull Game game,
+                @Nullable State oldState,
+                @Nonnull State newState
+        ) {
+            if (newState instanceof PlayingState) {
+                SimulacraManager.spawnPendingLineup(game);
+            }
         }
     },
 

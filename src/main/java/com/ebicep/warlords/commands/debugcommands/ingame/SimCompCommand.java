@@ -9,6 +9,7 @@ import com.ebicep.warlords.game.GameMode;
 import com.ebicep.warlords.game.Team;
 import com.ebicep.warlords.game.option.SpawnpointOption;
 import com.ebicep.warlords.game.maps.TheRift;
+import com.ebicep.warlords.game.option.marker.LobbyLocationMarker;
 import com.ebicep.warlords.player.general.Specializations;
 import com.ebicep.warlords.player.ingame.WarlordsEntity;
 import com.ebicep.warlords.player.ingame.WarlordsPlayer;
@@ -62,15 +63,15 @@ public class SimCompCommand extends BaseCommand {
             return;
         }
 
-        SpawnpointOption redSpawn = game.getOption(SpawnpointOption.class).stream()
-                .filter(option -> option.getTeam() == Team.RED)
+        LobbyLocationMarker blueSpawn = game.getMarkers(LobbyLocationMarker.class).stream()
+                .filter(marker -> marker.matchesTeam(Team.BLUE))
                 .findFirst()
-                .orElse(null);
+                .orElseThrow(() -> new IllegalStateException("Couldn't find the BLUE base location."));
 
-        SpawnpointOption blueSpawn = game.getOption(SpawnpointOption.class).stream()
-                .filter(option -> option.getTeam() == Team.BLUE)
+        LobbyLocationMarker redSpawn = game.getMarkers(LobbyLocationMarker.class).stream()
+                .filter(marker -> marker.matchesTeam(Team.RED))
                 .findFirst()
-                .orElse(null);
+                .orElseThrow(() -> new IllegalStateException("Couldn't find the RED base location."));
 
         if (redSpawn == null || blueSpawn == null) {
             fail(player, "Couldn't find both spawnpoints.");
@@ -142,6 +143,8 @@ public class SimCompCommand extends BaseCommand {
                 }
             }
         }
+
+        SimulacraManager.refresh(game);
 
         player.sendMessage(Component.text(
                 "Filled both teams in accordance with the " + size + "v" + size + " template.",

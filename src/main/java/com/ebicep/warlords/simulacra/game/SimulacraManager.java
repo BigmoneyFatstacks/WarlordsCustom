@@ -4,19 +4,19 @@ import com.ebicep.warlords.Warlords;
 import com.ebicep.warlords.game.Game;
 import com.ebicep.warlords.game.Team;
 import com.ebicep.warlords.game.maps.TheRift;
+import com.ebicep.warlords.game.option.SpawnpointOption;
 import com.ebicep.warlords.player.general.Specializations;
 import com.ebicep.warlords.simulacra.Simulacrum;
 import org.bukkit.Location;
 
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 public final class SimulacraManager {
     private static final Set<Simulacrum> BOTS = Collections.newSetFromMap(new ConcurrentHashMap<>());
     private static final Map<Game, SimulacraGameAI> CONTROLLERS = new HashMap<>();
+    private static final Map<Game, PendingLineup> PENDING =
+            new ConcurrentHashMap<>();
 
     private SimulacraManager() {
     }
@@ -79,5 +79,62 @@ public final class SimulacraManager {
         refresh(game);
     }
 
+
+    public static void setPendingLineup(
+            Game game,
+            int size,
+            List<Specializations> composition
+    ) {
+        PENDING.put(game, new PendingLineup(size, List.copyOf(composition)));
+    }
+
+    public static void spawnPendingLineup(Game game) {
+        PendingLineup pending = PENDING.remove(game);
+        if (pending == null) {
+            return;
+        }
+
+        try {
+            spawnLineup(game, pending.size(), pending.lineup());
+        } catch (Exception e) {
+            removeAll(game);
+            throw e;
+        }
+    }
+
+    private record PendingLineup(
+            int size,
+            List<Specializations> lineup
+    ) {}
+
+    private static void spawnLineup(
+            Game game,
+            int size,
+            List<Specializations> lineup
+    ) {
+        SpawnpointOption redSpawn = game.getOption(SpawnpointOption.class).stream()
+                .filter(option -> option.getTeam() == Team.RED)
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("Couldn't find the RED spawnpoint."));
+
+        SpawnpointOption blueSpawn = game.getOption(SpawnpointOption.class).stream()
+                .filter(option -> option.getTeam() == Team.BLUE)
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("Couldn't find the BLUE spawnpoint."));
+
+        Location redLocation = redSpawn.getLocation().clone();
+        Location blueLocation = blueSpawn.getLocation().clone();
+
+        for (Specializations spec : lineup) {
+            spawn(game, Team.RED, redLocation.clone(), spec);
+            spawn(game, Team.BLUE, blueLocation.clone(), spec);
+        }
+
+        refresh(game);
+    }
+
+    public static void clearPendingLineup(Game game) {
+        PENDING.remove(game);
+    }
 
 }

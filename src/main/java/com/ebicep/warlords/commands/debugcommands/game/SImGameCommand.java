@@ -15,6 +15,7 @@ import com.ebicep.warlords.game.GameMap;
 import com.ebicep.warlords.game.GameMode;
 import com.ebicep.warlords.game.Team;
 import com.ebicep.warlords.game.option.SpawnpointOption;
+import com.ebicep.warlords.game.option.marker.LobbyLocationMarker;
 import com.ebicep.warlords.player.general.Specializations;
 import com.ebicep.warlords.simulacra.game.SimulacraManager;
 import net.kyori.adventure.text.Component;
@@ -25,7 +26,7 @@ import org.bukkit.entity.Player;
 import java.util.EnumSet;
 import java.util.List;
 
-@CommandAlias("simcompgame|compsimgame")
+@CommandAlias("simcompgame|compsimgame|simgame")
 @CommandPermission("warlords.game.spawnbot")
 public class SImGameCommand extends BaseCommand {
 
@@ -73,7 +74,7 @@ public class SImGameCommand extends BaseCommand {
                     }
 
                     try {
-                        spawnComposition(game, size, composition);
+                        SimulacraManager.setPendingLineup(game, size, composition);
 
                         player.sendMessage(Component.text(
                                 "Successfully created a " + size + "v" + size + " Simulacra match!",
@@ -106,15 +107,16 @@ public class SImGameCommand extends BaseCommand {
             int size,
             List<Specializations> composition
     ) {
-        SpawnpointOption redSpawn = game.getOption(SpawnpointOption.class).stream()
-                .filter(option -> option.getTeam() == Team.RED)
-                .findFirst()
-                .orElseThrow(() -> new IllegalStateException("Couldn't find the RED spawnpoint."));
 
-        SpawnpointOption blueSpawn = game.getOption(SpawnpointOption.class).stream()
-                .filter(option -> option.getTeam() == Team.BLUE)
+        LobbyLocationMarker blueSpawn = game.getMarkers(LobbyLocationMarker.class).stream()
+                .filter(marker -> marker.matchesTeam(Team.BLUE))
                 .findFirst()
-                .orElseThrow(() -> new IllegalStateException("Couldn't find the BLUE spawnpoint."));
+                .orElseThrow(() -> new IllegalStateException("Couldn't find the BLUE base location."));
+
+        LobbyLocationMarker redSpawn = game.getMarkers(LobbyLocationMarker.class).stream()
+                .filter(marker -> marker.matchesTeam(Team.RED))
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("Couldn't find the RED base location."));
 
         Location redLocation = redSpawn.getLocation().clone();
         Location blueLocation = blueSpawn.getLocation().clone();

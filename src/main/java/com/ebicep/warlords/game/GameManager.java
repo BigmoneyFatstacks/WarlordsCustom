@@ -680,6 +680,7 @@ public class GameManager implements AutoCloseable {
         public void forceEndGame() {
             if (game != null) {
                 SimulacraManager.removeAll(game);
+                SimulacraManager.clearPendingLineup(game);
                 game.close();
                 game = null;
             }

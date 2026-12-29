@@ -343,7 +343,7 @@ public class EndState implements State, TimerDebugAble {
     public void end() {
         game.removeAllPlayers();
         SimulacraManager.removeAll(game);
-
+        SimulacraManager.clearPendingLineup(game);
     }
 
     @Override
